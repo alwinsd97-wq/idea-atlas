@@ -1,5 +1,0 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { z } from 'zod';
-import AtlasApp from '@/features/atlas/AtlasApp';
-export const Route=createFileRoute('/')({ssr:false,validateSearch:z.object({q:z.string().optional(),type:z.string().optional(),tag:z.string().optional(),view:z.string().optional()}),head:()=>({meta:[{title:'IdeaAtlas — A universe of your own making'},{name:'description',content:'Capture your ideas, connect your thinking, and explore your personal knowledge universe.'},{property:'og:title',content:'IdeaAtlas — Your knowledge, connected'},{property:'og:description',content:'A personal space for ideas, discoveries, and unexpected connections.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Home});
-function Home(){const search=Route.useSearch();const navigate=Route.useNavigate();return <AtlasApp search={search} onSearch={next=>{void navigate({to:'.',search:next,replace:true});}}/>}
