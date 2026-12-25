@@ -22,7 +22,7 @@ const samples: [string, string, EntryType, string[], string][] = [
  ['12', 'Field notes', 'Project', ['nature', 'knowledge'], 'Collect observations from the world outside the screen. Sketch, describe, and revisit them to uncover unexpected connections.'],
 ];
 export function demoData(): AtlasData {
- return { entries: samples.map(([id,title,type,tags,content]) => ({ id,title,type,tags,content,demo:true,updated:'2026-12-25T09:00:00.000Z' })), relationships: [['1','4'],['1','6'],['1','5'],['2','3'],['2','8'],['2','9'],['3','7'],['3','10'],['4','8'],['4','11'],['5','11'],['6','9'],['7','12'],['8','10'],['9','12'],['10','1'],['12','1'],['7','2']].map(([source,target])=>({source:source!,target:target!})) };
+ return { entries: samples.map(([id,title,type,tags,content]) => ({ id,title,type,tags,content,demo:true,updated:'2026-12-25T09:00:00.000Z',references:[] })), relationships: [['1','4'],['1','6'],['1','5'],['2','3'],['2','8'],['2','9'],['3','7'],['3','10'],['4','8'],['4','11'],['5','11'],['6','9'],['7','12'],['8','10'],['9','12'],['10','1'],['12','1'],['7','2']].map(([source,target])=>({source:source!,target:target!})) };
 }
 export function removeEntry(data: AtlasData,id:string): AtlasData { return {entries:data.entries.filter(e=>e.id!==id),relationships:data.relationships.filter(r=>r.source!==id&&r.target!==id)}; }
 export function connect(data: AtlasData, source:string,target:string): AtlasData {
