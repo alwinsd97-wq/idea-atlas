@@ -45,3 +45,26 @@
  .detail-panel{left:0;right:0;top:auto;bottom:0;width:100%;max-height:78dvh;overflow:auto;border-radius:18px 18px 0 0;padding:22px 22px calc(24px + env(safe-area-inset-bottom));border:1px solid var(--border);border-bottom:0;box-shadow:0 -24px 70px rgba(0,0,0,.42);animation:sheet-up .22s ease-out}
 }
 @keyframes sheet-up{from{transform:translateY(24px);opacity:.7}to{transform:translateY(0);opacity:1}}
+
+.evidence-editor{display:grid;gap:12px;margin-top:18px;border-top:1px solid var(--border);padding-top:16px}
+.evidence-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.evidence-heading>b,.evidence-heading b{font-size:12px}
+.evidence-heading .secondary-button{padding:8px 10px;font-size:9px}
+.evidence-edit-item{padding:12px;background:var(--secondary);border:1px solid var(--border);border-radius:8px}
+.evidence-edit-top{display:flex;align-items:center;justify-content:space-between;font-size:10px}
+.evidence-edit-item .field{margin:10px 0}
+.evidence-edit-item .field input,.evidence-edit-item .field select,.snapshot-field select{background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:6px;padding:9px 10px;width:100%;font-size:11px}
+.detail-evidence{margin:20px 0 28px}
+.detail-evidence .detail-section-heading{padding-top:16px;margin-bottom:12px}
+.evidence-card{background:var(--background);border:1px solid var(--border);border-radius:7px;padding:12px;margin:8px 0}
+.evidence-card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.evidence-card-top a{display:inline-flex;align-items:center;gap:6px;font-size:10px;color:var(--mint);font-weight:600;overflow-wrap:anywhere}
+.evidence-card p{font-size:10px;color:var(--muted-foreground);line-height:1.6;margin-top:8px}
+.evidence-type{font-size:8px;text-transform:uppercase;letter-spacing:.6px;color:var(--mint);background:var(--accent);padding:4px 6px;border-radius:4px}
+.evidence-type.experiment{color:var(--violet)}
+.evidence-type.counter-argument{color:var(--amber)}
+.snapshot-compare{display:grid;gap:10px;border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--card)}
+.snapshot-compare h4{font-size:11px}
+.snapshot-diff{display:grid;gap:6px;padding:10px;background:var(--secondary);border-radius:6px;font-size:10px;color:var(--muted-foreground)}
+.snapshot-diff b{color:var(--foreground);font-size:11px}
+@media(max-width:760px){.evidence-heading{flex-direction:column}.evidence-heading .secondary-button{width:100%}}
