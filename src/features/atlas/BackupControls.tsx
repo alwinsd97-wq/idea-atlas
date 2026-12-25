@@ -21,7 +21,7 @@ export default function BackupControls({ data, onImport }: Props) {
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage('Backup exported. Keep the file somewhere safe.');
     } catch {
       setMessage('The backup could not be exported. Please try again.');
