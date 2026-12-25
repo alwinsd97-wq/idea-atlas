@@ -1,22 +1,26 @@
 # IdeaAtlas roadmap
 
-## Core release — complete
+## Foundation and confidence — implemented on the feature branch
 
 - [x] Responsive workspace dashboard and entry management.
 - [x] Local-first persistence with clearly labelled demo content.
-- [x] Interactive 3D atlas with relationship navigation.
+- [x] Interactive 3D atlas with deterministic ID-based node positions.
 - [x] Search, type filters, tags, and route-persisted view state.
 - [x] Portable JSON export and validated restore.
-- [x] Defensive model validation and regression tests.
-- [x] Architecture, privacy, contribution, and security documentation.
-- [x] GitHub Actions test and production-build workflow.
+- [x] Named local snapshots with notes, restore, and deletion (up to 20).
+- [x] Snapshot comparison summaries for added, removed, and modified entries and connections.
+- [x] Evidence trails with validated HTTP(S) links for sources, experiments, and counter-arguments.
+- [x] Graph focus mode: selected node and direct neighbors stay prominent; unrelated nodes and edges dim.
+- [x] Node scale reflects connection degree; labels appear on hover or selection.
+- [x] Reduced-motion preference respected by graph motion.
+- [x] Keyboard shortcuts: / focuses search and Escape clears selection when no dialog is open.
+- [x] Mobile entry inspector presented as a bottom sheet.
+- [x] Unit/component tests and Playwright browser smoke tests.
+- [x] GitHub Actions lint, test, production build, and browser test jobs.
 
-## Follow-up opportunities
+## IdeaAtlas 2.0 — next opportunities
 
-These are intentionally not required for the current release:
-
-- [ ] Browser-based end-to-end smoke tests for the complete editing and restore flow.
-- [ ] Optional encrypted backup format.
-- [ ] Optional user-controlled sync provider.
-- [ ] Graph layout modes and larger-workspace performance profiling.
-- [ ] Published hosted demo with a deployment workflow.
+- [ ] Alternative graph layouts: flat 2D and focus-radial.
+- [ ] Read-only share links for small atlases and standalone JSON viewer exports.
+- [ ] Instanced rendering and performance profiling for large atlases.
+- [ ] Optional encrypted backups and user-controlled sync.

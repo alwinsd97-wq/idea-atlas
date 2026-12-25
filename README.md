@@ -30,6 +30,8 @@ Notes are easy to collect and hard to connect. IdeaAtlas treats a personal knowl
 - **Keep context:** search and filter state is represented in route query parameters.
 - **Protect personal work:** demo entries are clearly labelled; clear demo content without removing personal entries.
 - **Portable data:** export a JSON backup and restore it after validation.
+- **Atlas snapshots:** save up to 20 named local checkpoints with notes, restore earlier states, delete old snapshots, and compare entry/connection changes.
+- **Evidence trails:** attach validated HTTP(S) sources, experiments, and counter-arguments to individual ideas.
 - **Responsive workspace:** use the dashboard and entry library on desktop or mobile.
 - **Accessible alternatives:** navigate entries from a regular list instead of relying only on 3D node selection.
 
@@ -81,7 +83,9 @@ bun run build
 bun run lint
 ~~~
 
-GitHub Actions runs the automated test suite and production build on pushes and pull requests to main.
+The browser smoke test runs in GitHub Actions with Playwright and Chromium. It covers entry creation, evidence attachment, search, refresh persistence, JSON backup export/import, and snapshot creation.
+
+GitHub Actions runs ESLint, the automated test suite, and the production build on pushes to `main` or `fix/**` branches and on pull requests targeting `main`.
 
 ## Data, privacy, and backups
 
