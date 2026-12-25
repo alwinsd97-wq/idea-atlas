@@ -77,3 +77,16 @@ export function parseData(raw: string): AtlasData {
  }
  return { entries, relationships };
 }
+
+export function parseBackup(raw: string): AtlasData {
+ const parsed: unknown = JSON.parse(raw);
+ if (parsed && typeof parsed === 'object' &&
+     ('format' in parsed || 'version' in parsed || 'data' in parsed)) {
+   const backup = parsed as Record<string, unknown>;
+   if (backup.format !== 'ideaatlas-backup' || backup.version !== 1 || !('data' in backup)) {
+     throw new Error('Unsupported or invalid IdeaAtlas backup format.');
+   }
+   return parseData(JSON.stringify(backup.data));
+ }
+ return parseData(raw);
+}
