@@ -1,47 +1,110 @@
 # IdeaAtlas
 
-[![CI](https://github.com/alwinsd97-wq/idea-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/alwinsd97-wq/idea-atlas/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<p align="center">
+  <strong>A visual workspace for connected thinking.</strong><br />
+  Capture ideas. Connect discoveries. Explore your knowledge as a living 3D atlas.
+</p>
 
-A local-first knowledge mapping application built with React, TanStack Start, Three.js, and React Three Fiber. No sign-up or external API keys are required.
+<p align="center">
+  <a href="https://github.com/alwinsd97-wq/idea-atlas/actions/workflows/ci.yml"><img src="https://github.com/alwinsd97-wq/idea-atlas/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-76dccc.svg" alt="MIT license" /></a>
+  <img src="https://img.shields.io/badge/React-19-61dafb.svg" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178c6.svg" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Local--first-yes-76dccc.svg" alt="Local-first" />
+</p>
 
-## Main interactions
-- **Overview:** a preview of your universe, workspace totals, and recent entries.
-- **New entry:** capture an idea, discovery, or project. Add a note, comma-separated tags, and select related entries.
-- **Entry details:** click an entry card, graph node, label, or the atlas entry list. Follow connected thoughts; edit or delete from the panel.
-- **My atlas:** full-screen 3D navigation. Drag to orbit, scroll/pinch to zoom, right-drag or two-finger drag to pan. Click a node to focus. Use Pause motion and Reset camera. A keyboard-accessible entry list provides an alternative to picking nodes.
-- **Search and filters:** search across titles, notes, and tags. Combine a type and tag filter. Filter state is in the URL. All entries provides the complete collection; Tags shows topic groups.
-- **Workspace settings:** clear only demo content (keeps personal entries), or reset the entire workspace to the original demo. Destructive actions require confirmation.
+IdeaAtlas is a local-first knowledge mapping application. It gives ideas, discoveries, and projects a place to live—and makes the relationships between them visible through an interactive 3D graph.
 
-## Persistence
-The `ideaatlas.v1` browser storage key contains entries and undirected relationships. The seed is clearly labeled DEMO. All information remains on the current browser/device; it is not synced or backed up. Browser storage failures are shown visibly and changes are not reported as saved. Clearing browser data removes the workspace.
+**No sign-up. No API keys. No cloud account.** Your workspace stays in the current browser profile.
+
+## Why IdeaAtlas?
+
+Notes are easy to collect and hard to connect. IdeaAtlas treats a personal knowledge base as a network instead of a pile of documents. Capture a thought, link it to related entries, and explore the paths between them.
+
+## Features
+
+- **Capture and organise:** create, edit, and delete ideas, discoveries, and projects.
+- **Connect thoughts:** create undirected relationships and move between connected entries.
+- **Explore in 3D:** orbit, zoom, pan, focus nodes, pause motion, and reset the camera.
+- **Find anything:** search titles, notes, and tags; combine type and tag filters.
+- **Keep context:** search and filter state is represented in route query parameters.
+- **Protect personal work:** demo entries are clearly labelled; clear demo content without removing personal entries.
+- **Portable data:** export a JSON backup and restore it after validation.
+- **Responsive workspace:** use the dashboard and entry library on desktop or mobile.
+- **Accessible alternatives:** navigate entries from a regular list instead of relying only on 3D node selection.
+
+## Technology
+
+| Area | Stack |
+| --- | --- |
+| Application | React 19, TypeScript |
+| Routing and app framework | TanStack Start, TanStack Router |
+| 3D visualisation | Three.js, React Three Fiber, Drei |
+| UI | Tailwind CSS, Radix UI, Lucide |
+| Testing | Vitest, Testing Library |
+| Tooling and CI | Bun, Vite, GitHub Actions |
 
 ## Architecture
-`src/features/atlas/model.ts` contains pure, tested entry/relationship rules. `use-atlas.ts` owns validated loading and saving. `Graph.tsx` owns the 3D presentation and camera navigation. `AtlasApp.tsx` owns the workspace interface, detail panels, and editor. `/` and `/atlas` are file-based routes and share the workspace UI. Animation uses frame refs rather than React state, pixel ratio is capped at 1.5, and reduced motion starts the graph paused.
 
-## Development
+The app separates domain rules from browser persistence and visual presentation:
+
+~~~mermaid
+flowchart LR
+  Routes[TanStack routes] --> UI[React workspace]
+  UI --> Model[Atlas domain model]
+  UI --> Graph[Three.js graph]
+  Model --> Storage[Versioned localStorage]
+  Backup[JSON backup controls] --> Model
+  Model --> Tests[Vitest tests]
+~~~
+
+Read the [architecture guide](docs/ARCHITECTURE.md) for module responsibilities, data validation, persistence boundaries, and rendering decisions.
+
+## Run locally
 
 Requirements: [Bun](https://bun.sh/) and Git.
 
-```bash
+~~~bash
 git clone https://github.com/alwinsd97-wq/idea-atlas.git
 cd idea-atlas
 bun install
 bun run dev
-```
+~~~
 
-Quality checks:
+Open the local URL printed by Vite.
 
-```bash
+## Quality checks
+
+~~~bash
 bun run test -- --maxWorkers=2
 bun run build
 bun run lint
-```
+~~~
 
+GitHub Actions runs the automated test suite and production build on pushes and pull requests to main.
 
-## Backups
+## Data, privacy, and backups
 
-IdeaAtlas stores data locally in your browser. Use **Workspace settings → Backup & portability → Export backup** to download a JSON backup. On another browser or device, open the same settings and choose **Import backup**. Import replaces the current atlas after validation; keep a copy of your previous backup before restoring. No data is uploaded by these actions.
+IdeaAtlas stores workspace data in the browser under the versioned ideaatlas.v1 local-storage key. No account, cloud database, or external API is required. The app does not intentionally transmit workspace content.
 
-## Continuous integration
+This is local storage, not an encrypted vault: anyone with access to the same browser profile may be able to access its data. Clearing browser data or switching devices does not migrate the workspace automatically.
 
-Every push and pull request runs the automated test suite and a production build through GitHub Actions. The workflow uses Bun and the committed lockfile to keep dependency installation reproducible.
+Use **Workspace settings → Backup & portability** to export a JSON backup. Import validates the data before replacing the current atlas. Keep a separate copy of important backups.
+
+See [SECURITY.md](SECURITY.md) for security reporting guidance.
+
+## Contributing
+
+Bug reports, ideas, and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the pull request checklist.
+
+## Portfolio notes
+
+The [IdeaAtlas case study](docs/PORTFOLIO_CASE_STUDY.md) explains the product problem, technical decisions, trade-offs, and the engineering skills demonstrated by the project.
+
+## Open-source credits
+
+IdeaAtlas is released under the MIT License. It is built with open-source projects including [Three.js](https://threejs.org/), [React Three Fiber](https://r3f.docs.pmnd.rs/), and [Drei](https://github.com/pmndrs/drei). Their respective licences and notices remain with those projects and their packages.
+
+---
+
+Made for curious minds.
