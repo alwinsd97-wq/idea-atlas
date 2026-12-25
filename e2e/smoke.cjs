@@ -16,8 +16,15 @@ const { chromium } = require('playwright');
     await page.getByLabel('Title').fill('Playwright smoke test idea');
     await page.getByLabel('Your note').fill('A browser-level persistence and backup check.');
     await page.getByLabel('Tags').fill('automation, testing');
+    await page.getByRole('button', { name: 'Add reference' }).click();
+    await page.getByLabel('Reference title').fill('Playwright evidence source');
+    await page.getByLabel('URL').fill('https://example.org/research');
+    await page.getByLabel('Why it matters').fill('A cited source for this idea.');
     await page.getByRole('button', { name: 'Save entry' }).click();
     await page.getByRole('heading', { name: 'Playwright smoke test idea' }).first().waitFor();
+    await page.getByRole('button', { name: 'Edit Playwright smoke test idea' }).click();
+    await page.getByText('Evidence trails').waitFor();
+    await page.getByRole('button', { name: 'Cancel' }).click();
     await page.keyboard.press('Escape');
     await page.locator('.detail-panel').waitFor({ state: 'detached' });
 
