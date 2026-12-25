@@ -19,3 +19,24 @@
 .backup-actions{display:flex;flex-wrap:wrap;gap:8px}
 .backup-actions .secondary-button{flex:1;justify-content:center;min-width:130px}
 .backup-controls [role="status"]{margin:0;line-height:1.5}
+
+
+/* Graph hierarchy and snapshot workspace */
+.node-label{border:1px solid color-mix(in oklch,var(--mint) 24%,var(--border));box-shadow:0 8px 28px rgba(0,0,0,.28);backdrop-filter:blur(10px);font-weight:600;letter-spacing:.01em}
+.node-label.selected{border-color:var(--mint);box-shadow:0 0 0 3px color-mix(in oklch,var(--mint) 12%,transparent)}
+.snapshot-controls{display:grid;gap:11px;margin-top:16px}
+.snapshot-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.snapshot-count{font:600 10px 'JetBrains Mono',monospace;color:var(--mint);background:var(--accent);border:1px solid var(--border);padding:4px 7px;border-radius:5px}
+.snapshot-field{display:grid;gap:6px;color:var(--muted-foreground);font-size:10px}
+.snapshot-field input{width:100%;min-width:0;background:var(--secondary);border:1px solid var(--border);border-radius:6px;color:var(--foreground);padding:10px 11px;font-size:11px}
+.snapshot-field input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.snapshot-list{display:grid;gap:8px;max-height:260px;overflow:auto;padding-right:3px}
+.snapshot-item{background:var(--secondary);border:1px solid var(--border);border-radius:7px;padding:11px;display:grid;gap:6px}
+.snapshot-item>b{font-size:11px}
+.snapshot-item>p{font-size:10px;color:var(--muted-foreground);line-height:1.5}
+.snapshot-item>small{font-size:9px;color:var(--muted-foreground)}
+.snapshot-meta{display:flex;align-items:center;gap:6px;color:var(--muted-foreground);font-size:9px}
+.snapshot-actions{display:flex;align-items:center;gap:6px;margin-top:3px}
+.snapshot-actions .secondary-button{padding:8px 11px;font-size:9px}
+.snapshot-actions .icon-button{margin-left:auto}
+@media(prefers-reduced-motion:reduce){.graph-canvas canvas{scroll-behavior:auto}}
