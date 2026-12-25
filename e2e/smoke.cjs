@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
     await page.reload();
     await page.getByRole('heading', { name: 'Playwright smoke test idea' }).first().waitFor();
 
-    await page.getByRole('button', { name: 'Workspace settings' }).click();
+    await page.getByRole('button', { name: 'Workspace settings' }).first().click();
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export backup' }).click();
     const download = await downloadPromise;
