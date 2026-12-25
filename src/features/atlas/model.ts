@@ -30,9 +30,50 @@ export function connect(data: AtlasData, source:string,target:string): AtlasData
 export function clearDemo(data:AtlasData):AtlasData { const keep = new Set(data.entries.filter(e=>!e.demo).map(e=>e.id)); return {entries:data.entries.filter(e=>keep.has(e.id)),relationships:data.relationships.filter(r=>keep.has(r.source)&&keep.has(r.target))}; }
 export function filterEntries(entries:Entry[],q='',type='',tag=''):Entry[] { return entries.filter(e=>(!type||e.type===type)&&(!tag||e.tags.includes(tag))&&`${e.title} ${e.content} ${e.tags.join(' ')}`.toLowerCase().includes(q.toLowerCase())); }
 export function neighbors(data:AtlasData,id:string):Entry[] { const ids=new Set(data.relationships.flatMap(r=>r.source===id?[r.target]:r.target===id?[r.source]:[]));return data.entries.filter(e=>ids.has(e.id)); }
-export function parseData(raw:string):AtlasData {
- const data:unknown=JSON.parse(raw);
- if(!data||typeof data!=='object'||!('entries' in data)||!('relationships' in data)||!Array.isArray(data.entries)||!Array.isArray(data.relationships))throw new Error('Invalid atlas');
- const entries:Entry[]=data.entries.filter((e):e is Entry=>e&&typeof e.id==='string'&&typeof e.title==='string'&&typeof e.content==='string'&&TYPES.includes(e.type)&&Array.isArray(e.tags)&&e.tags.every((t:unknown)=>typeof t==='string')&&typeof e.demo==='boolean'&&typeof e.updated==='string');
- const ids=new Set(entries.map(e=>e.id));return {entries,relationships:data.relationships.filter((r):r is Relationship=>r&&ids.has(r.source)&&ids.has(r.target)&&r.source!==r.target)};
+export function parseData(raw: string): AtlasData {
+ const parsed: unknown = JSON.parse(raw);
+ if (!parsed || typeof parsed !== 'object' || !('entries' in parsed) || !('relationships' in parsed) ||
+     !Array.isArray(parsed.entries) || !Array.isArray(parsed.relationships)) {
+   throw new Error('Invalid IdeaAtlas data: expected entries and relationships arrays.');
+ }
+ if (parsed.entries.length > 10_000 || parsed.relationships.length > 50_000) {
+   throw new Error('This backup is larger than the supported workspace limit.');
+ }
+ const ids = new Set<string>();
+ const entries: Entry[] = [];
+ for (const value of parsed.entries) {
+   if (!value || typeof value !== 'object') throw new Error('Invalid entry in backup.');
+   const e = value as Record<string, unknown>;
+   if (typeof e.id !== 'string' || !e.id.trim() || e.id.length > 128 || ids.has(e.id) ||
+       typeof e.title !== 'string' || !e.title.trim() || e.title.length > 120 ||
+       typeof e.content !== 'string' || e.content.length > 200_000 ||
+       typeof e.type !== 'string' || !TYPES.includes(e.type as EntryType) ||
+       !Array.isArray(e.tags) || e.tags.length > 50 ||
+       !e.tags.every((tag: unknown) => typeof tag === 'string' && tag.trim().length > 0 && tag.length <= 40) ||
+       typeof e.demo !== 'boolean' || typeof e.updated !== 'string' || e.updated.length > 64) {
+     throw new Error('An entry contains invalid or unsupported fields.');
+   }
+   ids.add(e.id);
+   entries.push({
+     id: e.id, title: e.title.trim(), content: e.content, type: e.type as EntryType,
+     tags: [...new Set((e.tags as string[]).map(tag => tag.trim().replace(/^#/, '')).filter(Boolean))],
+     demo: e.demo, updated: e.updated,
+   });
+ }
+ const seen = new Set<string>();
+ const relationships: Relationship[] = [];
+ for (const value of parsed.relationships) {
+   if (!value || typeof value !== 'object') throw new Error('Invalid connection in backup.');
+   const r = value as Record<string, unknown>;
+   if (typeof r.source !== 'string' || typeof r.target !== 'string' ||
+       !ids.has(r.source) || !ids.has(r.target) || r.source === r.target) {
+     throw new Error('A connection points to a missing or identical entry.');
+   }
+   const key = [r.source, r.target].sort().join('\u0000');
+   if (!seen.has(key)) {
+     seen.add(key);
+     relationships.push({ source: r.source, target: r.target });
+   }
+ }
+ return { entries, relationships };
 }
