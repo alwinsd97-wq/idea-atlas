@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Download, FileUp } from 'lucide-react';
 import type { AtlasData } from './model';
-import { parseData } from './model';
+import { parseBackup } from './model';
 
 type Props = { data: AtlasData; onImport: (data: AtlasData) => void };
 
@@ -34,16 +34,7 @@ export default function BackupControls({ data, onImport }: Props) {
     setMessage('');
     try {
       const raw = await file.text();
-      let candidate = raw;
-      try {
-        const wrapper: unknown = JSON.parse(raw);
-        if (wrapper && typeof wrapper === 'object' && 'format' in wrapper && wrapper.format === 'ideaatlas-backup' && 'data' in wrapper) {
-          candidate = JSON.stringify(wrapper.data);
-        }
-      } catch {
-        // parseData below is the single validation path for both wrapped and raw backups.
-      }
-      const restored = parseData(candidate);
+      const restored = parseBackup(raw);
       onImport(restored);
       setMessage(`Restored ${restored.entries.length} entries and ${restored.relationships.length} connections.`);
     } catch {
