@@ -30,7 +30,8 @@ Notes are easy to collect and hard to connect. IdeaAtlas treats a personal knowl
 - **Keep context:** search and filter state is represented in route query parameters.
 - **Protect personal work:** demo entries are clearly labelled; clear demo content without removing personal entries.
 - **Portable data:** export a JSON backup and restore it after validation.
-- **Atlas snapshots:** save up to 20 named local checkpoints with notes, restore earlier states, delete old snapshots, and compare entry/connection changes.\n- **Evidence trails:** attach validated HTTP(S) sources, experiments, and counter-arguments to individual ideas.
+- **Atlas snapshots:** save up to 20 named local checkpoints with notes, restore earlier states, delete old snapshots, and compare entry/connection changes.
+- **Evidence trails:** attach validated HTTP(S) sources, experiments, and counter-arguments to individual ideas.
 - **Responsive workspace:** use the dashboard and entry library on desktop or mobile.
 - **Accessible alternatives:** navigate entries from a regular list instead of relying only on 3D node selection.
 
