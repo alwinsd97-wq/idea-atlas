@@ -8,6 +8,9 @@ const { chromium } = require('playwright');
   try {
     await page.goto(process.env.E2E_BASE_URL || 'http://127.0.0.1:4173/idea-atlas/', { waitUntil: 'networkidle' });
     await page.getByRole('heading', { name: /Good ideas don’t live alone/i }).waitFor();
+    await page.keyboard.press('/');
+    if (!(await page.getByRole('textbox', { name: 'Search your ideas' }).evaluate((el) => el === document.activeElement))) throw new Error('Slash shortcut did not focus search.');
+    await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: /New entry/i }).first().click();
     await page.getByLabel('Title').fill('Playwright smoke test idea');
@@ -15,6 +18,8 @@ const { chromium } = require('playwright');
     await page.getByLabel('Tags').fill('automation, testing');
     await page.getByRole('button', { name: 'Save entry' }).click();
     await page.getByRole('heading', { name: 'Playwright smoke test idea' }).first().waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('.detail-panel').waitFor({ state: 'detached' });
 
     const search = page.getByRole('textbox', { name: 'Search your ideas' });
     await search.fill('Playwright smoke test idea');
