@@ -50,7 +50,7 @@ describe('BackupControls', () => {
     expect(onImport).not.toHaveBeenCalled();
   });
 
-  it('exports a JSON backup file', () => {
+  it('exports a JSON backup file', async () => {
     const createObjectURL = vi.fn(() => 'blob:idea-atlas-test');
     const revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
