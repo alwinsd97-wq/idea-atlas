@@ -22,3 +22,7 @@ The `ideaatlas.v1` browser storage key contains entries and undirected relations
 ## Backups
 
 IdeaAtlas stores data locally in your browser. Use **Workspace settings → Backup & portability → Export backup** to download a JSON backup. On another browser or device, open the same settings and choose **Import backup**. Import replaces the current atlas after validation; keep a copy of your previous backup before restoring. No data is uploaded by these actions.
+
+## Continuous integration
+
+Every push and pull request runs the automated test suite and a production build through GitHub Actions. The workflow uses Bun and the committed lockfile to keep dependency installation reproducible.
