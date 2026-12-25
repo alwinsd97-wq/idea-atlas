@@ -14,14 +14,14 @@ const { chromium } = require('playwright');
     await page.getByLabel('Your note').fill('A browser-level persistence and backup check.');
     await page.getByLabel('Tags').fill('automation, testing');
     await page.getByRole('button', { name: 'Save entry' }).click();
-    await page.getByRole('heading', { name: 'Playwright smoke test idea' }).waitFor();
+    await page.getByRole('heading', { name: 'Playwright smoke test idea' }).first().waitFor();
 
     const search = page.getByRole('textbox', { name: 'Search your ideas' });
     await search.fill('Playwright smoke test idea');
-    await page.getByRole('heading', { name: 'Playwright smoke test idea' }).waitFor();
+    await page.getByRole('heading', { name: 'Playwright smoke test idea' }).first().waitFor();
     await search.fill('');
     await page.reload();
-    await page.getByRole('heading', { name: 'Playwright smoke test idea' }).waitFor();
+    await page.getByRole('heading', { name: 'Playwright smoke test idea' }).first().waitFor();
 
     await page.getByRole('button', { name: 'Workspace settings' }).click();
     const downloadPromise = page.waitForEvent('download');
