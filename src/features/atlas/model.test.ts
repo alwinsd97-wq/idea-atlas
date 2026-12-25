@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearDemo, connect, demoData, filterEntries, neighbors, parseData, removeEntry } from './model';
+import { clearDemo, connect, demoData, filterEntries, neighbors, parseBackup, parseData, removeEntry } from './model';
 describe('Knowledge atlas rules',()=>{
  it('seeds clearly labeled demo entries',()=>{expect(demoData().entries.every(e=>e.demo)).toBe(true);expect(demoData().entries).toHaveLength(12);});
  it('removes entry relationships when deleting',()=>{const data=removeEntry(demoData(),'1');expect(data.entries.some(e=>e.id==='1')).toBe(false);expect(data.relationships.some(r=>r.source==='1'||r.target==='1')).toBe(false);});
@@ -11,4 +11,5 @@ describe('Knowledge atlas rules',()=>{
  it('rejects connections to missing entries and self-connections',()=>{const data=demoData();expect(()=>parseData(JSON.stringify({...data,relationships:[{source:'1',target:'missing'}]}))).toThrow();expect(()=>parseData(JSON.stringify({...data,relationships:[{source:'1',target:'1'}]}))).toThrow();});
  it('deduplicates reversed connections and normalized tags',()=>{const data=demoData();const parsed=parseData(JSON.stringify({...data,entries:[{...data.entries[0],tags:[' #ideas ','ideas']}],relationships:[]}));expect(parsed.entries[0]?.tags).toEqual(['ideas']);});
  it('enforces workspace size limits',()=>{expect(()=>parseData(JSON.stringify({entries:Array(10_001).fill({}),relationships:[]}))).toThrow();});
+ it('accepts supported backup envelopes and rejects unknown versions',()=>{const data=demoData();const backup={format:'ideaatlas-backup',version:1,exportedAt:'2026-12-25T00:00:00.000Z',data};expect(parseBackup(JSON.stringify(backup))).toEqual(data);expect(()=>parseBackup(JSON.stringify({...backup,version:2}))).toThrow();expect(()=>parseBackup(JSON.stringify({...backup,format:'other'}))).toThrow();});
 });
