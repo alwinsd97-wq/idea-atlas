@@ -11,6 +11,16 @@ export type SearchState={q?:string|undefined;type?:string|undefined;tag?:string|
 export default function AtlasApp({fullscreen=false,search,onSearch}:{fullscreen?:boolean;search:SearchState;onSearch:(next:SearchState)=>void}){
  const {data,update,ready,error}=useAtlas(); const [selected,setSelected]=useState<string|null>(null);const [editor,setEditor]=useState<Entry|'new'|null>(null);const [settings,setSettings]=useState(false);const [help,setHelp]=useState(false);const [confirm,setConfirm]=useState<'clear'|'reset'|'delete'|null>(null);const [paused,setPaused]=useState(false);const [reset,setReset]=useState(0);const [mobile,setMobile]=useState(false);const [sort,setSort]=useState(false);
  useEffect(()=>{setPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches);},[]);
+ useEffect(()=>{
+  function handleGlobalKeys(event:KeyboardEvent){
+   const target=event.target as HTMLElement|null;
+   const typing=target instanceof HTMLInputElement||target instanceof HTMLTextAreaElement||target?.isContentEditable;
+   if(event.key==='/'&&!typing&&!editor&&!settings&&!help&&!confirm){event.preventDefault();document.querySelector<HTMLInputElement>('input[aria-label="Search your ideas"]')?.focus();}
+   if(event.key==='Escape'&&!editor&&!settings&&!help&&!confirm){setSelected(null);setMobile(false);}
+  }
+  window.addEventListener('keydown',handleGlobalKeys);
+  return ()=>window.removeEventListener('keydown',handleGlobalKeys);
+ },[editor,settings,help,confirm]);
  const tags=[...new Set(data.entries.flatMap(e=>e.tags))].sort();const filtered=filterEntries(data.entries,search.q,search.type,search.tag);const displayed=sort?[...filtered].sort((a,b)=>a.title.localeCompare(b.title)):filtered;const entry=data.entries.find(e=>e.id===selected);const connected=entry?neighbors(data,entry.id):[];const library=search.view==='library';const tagsView=search.view==='tags';
  const patch=(values:SearchState)=>onSearch({...search,...values});
  function save(e:Entry,ids:string[]){let next={...data,entries:data.entries.some(x=>x.id===e.id)?data.entries.map(x=>x.id===e.id?e:x):[e,...data.entries],relationships:data.relationships.filter(r=>r.source!==e.id&&r.target!==e.id)};ids.forEach(id=>{next=connect(next,e.id,id);});update(next);setEditor(null);setSelected(e.id);}
