@@ -37,3 +37,23 @@ describe('SnapshotControls', () => {
     expect(JSON.parse(localStorage.getItem('ideaatlas.snapshots.v1') ?? '[]')).toHaveLength(0);
   });
 });
+
+  it('compares entry and connection changes between two snapshots', async () => {
+    const initial = demoData();
+    const onRestore = vi.fn();
+    const { rerender } = render(<SnapshotControls data={initial} onRestore={onRestore} />);
+    fireEvent.change(screen.getByLabelText('Snapshot name'), { target: { value: 'Earlier' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save current snapshot' }));
+    const later = {
+      entries: [...initial.entries, { ...initial.entries[0]!, id: 'new-entry', title: 'New entry', demo: false }],
+      relationships: [...initial.relationships, { source: initial.entries[0]!.id, target: 'new-entry' }],
+    };
+    rerender(<SnapshotControls data={later} onRestore={onRestore} />);
+    fireEvent.change(screen.getByLabelText('Snapshot name'), { target: { value: 'Later' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save current snapshot' }));
+    const selects = screen.getAllByRole('combobox');
+    fireEvent.change(selects[0]!, { target: { value: JSON.parse(localStorage.getItem('ideaatlas.snapshots.v1')!)[1].id } });
+    fireEvent.change(selects[1]!, { target: { value: JSON.parse(localStorage.getItem('ideaatlas.snapshots.v1')!)[0].id } });
+    expect(screen.getByText(/Entries: \+1 added/)).toBeInTheDocument();
+    expect(screen.getByText(/Connections: \+1 added/)).toBeInTheDocument();
+  });
