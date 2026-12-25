@@ -1,0 +1,58 @@
+# Architecture
+
+IdeaAtlas is split into a domain layer, a browser persistence layer, and a presentation layer. This keeps knowledge rules testable without a WebGL context.
+
+## System overview
+
+~~~mermaid
+flowchart TD
+  UI[React workspace UI] --> Domain[Atlas domain model]
+  UI --> Graph[Three.js / React Three Fiber scene]
+  Domain --> Hook[useAtlas persistence hook]
+  Hook --> Store[(Browser localStorage)]
+  Backup[JSON import / export] --> Domain
+  Domain --> Tests[Vitest unit tests]
+  Routes[TanStack Router] --> UI
+~~~
+
+## Main modules
+
+| Module | Responsibility |
+| --- | --- |
+| src/features/atlas/model.ts | Entry and relationship types, seed data, filtering, graph-neighbour lookup, safe import parsing |
+| src/features/atlas/use-atlas.ts | Loads, validates, and persists the versioned browser workspace |
+| src/features/atlas/AtlasApp.tsx | Dashboard, search, filters, editor, detail panel, settings, and route-aware workspace views |
+| src/features/atlas/Graph.tsx | 3D node placement, relationship lines, camera controls, selection, and reduced-motion-aware animation |
+| src/features/atlas/BackupControls.tsx | Portable JSON backup export and validated restore |
+| src/routes | TanStack Start route definitions and application shell |
+
+## Data model
+
+An atlas contains two collections:
+
+- **Entries** have a stable ID, title, note, type (Idea, Discovery, or Project), tags, demo marker, and update timestamp.
+- **Relationships** are undirected links between two different existing entry IDs.
+
+The model rejects malformed records, duplicate IDs, missing relationship endpoints, self-links, and oversized imports. Reversed duplicate relationships are normalized to a single connection.
+
+## Persistence and privacy
+
+- Workspace data is stored under the versioned ideaatlas.v1 localStorage key.
+- No account, application server, external API key, or cloud database is required.
+- The app does not intentionally transmit workspace content.
+- JSON backups are created and restored in the browser.
+- Clearing site data or changing browsers/devices does not migrate the workspace; users should export a backup first.
+
+This is a local-first design, not an encrypted vault. Anyone with access to the same browser profile may be able to access its stored workspace.
+
+## Rendering decisions
+
+- The graph is rendered with Three.js through React Three Fiber and Drei.
+- Node positions are generated deterministically from entry order, so the same collection produces a stable layout.
+- The graph is lazy-loaded so the dashboard can render its surrounding interface while the 3D scene loads.
+- Device pixel ratio is capped to reduce GPU cost on integrated graphics.
+- Reduced-motion preferences start the graph paused; users can also pause animation and reset the camera.
+
+## Quality strategy
+
+Pure domain rules are tested with Vitest. GitHub Actions installs the committed Bun lockfile, runs the test suite, and produces a production build on pushes and pull requests to main.
