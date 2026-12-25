@@ -1,5 +1,5 @@
 {
-  "name": "tanstack_start_ts",
+  "name": "idea-atlas",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -98,5 +98,16 @@
     "typescript-eslint": "^8.73.0",
     "vite": "8.1.7",
     "vitest": "^4.1.12"
-  }
+  },
+  "description": "A local-first visual knowledge workspace for capturing and connecting ideas.",
+  "author": "IdeaAtlas contributors",
+  "homepage": "https://github.com/alwinsd97-wq/idea-atlas",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alwinsd97-wq/idea-atlas.git"
+  },
+  "bugs": {
+    "url": "https://github.com/alwinsd97-wq/idea-atlas/issues"
+  },
+  "license": "MIT"
 }

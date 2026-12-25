@@ -1,5 +1,7 @@
 # IdeaAtlas
 
+[![CI](https://github.com/alwinsd97-wq/idea-atlas/actions/workflows/ci.yml/badge.svg)](https://github.com/alwinsd97-wq/idea-atlas/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 A local-first knowledge mapping application built with React, TanStack Start, Three.js, and React Three Fiber. No sign-up or external API keys are required.
 
 ## Main interactions
@@ -17,7 +19,24 @@ The `ideaatlas.v1` browser storage key contains entries and undirected relations
 `src/features/atlas/model.ts` contains pure, tested entry/relationship rules. `use-atlas.ts` owns validated loading and saving. `Graph.tsx` owns the 3D presentation and camera navigation. `AtlasApp.tsx` owns the workspace interface, detail panels, and editor. `/` and `/atlas` are file-based routes and share the workspace UI. Animation uses frame refs rather than React state, pixel ratio is capped at 1.5, and reduced motion starts the graph paused.
 
 ## Development
-`bun run dev` · `bun run test -- --maxWorkers=2` · `bun run build`
+
+Requirements: [Bun](https://bun.sh/) and Git.
+
+```bash
+git clone https://github.com/alwinsd97-wq/idea-atlas.git
+cd idea-atlas
+bun install
+bun run dev
+```
+
+Quality checks:
+
+```bash
+bun run test -- --maxWorkers=2
+bun run build
+bun run lint
+```
+
 
 ## Backups
 
