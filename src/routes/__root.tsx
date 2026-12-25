@@ -8,10 +8,9 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -38,9 +37,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -75,20 +71,25 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IdeaAtlas" },
-      { name: "description", content: "A personal universe of ideas, discoveries, and connected thinking." },
-      { name: "author", content: "IdeaAtlas" },
-      { property: "og:title", content: "IdeaAtlas" },
-      { property: "og:description", content: "A personal universe of ideas, discoveries, and connected thinking." },
+      { title: "IdeaAtlas — A visual workspace for connected thinking" },
+      {
+        name: "description",
+        content:
+          "Capture ideas, connect discoveries, and explore your knowledge in an interactive 3D atlas. Private, local-first, and free to use.",
+      },
+      { name: "author", content: "IdeaAtlas contributors" },
+      { name: "theme-color", content: "#101816" },
+      { property: "og:title", content: "IdeaAtlas — A visual workspace for connected thinking" },
+      {
+        property: "og:description",
+        content:
+          "A private, local-first knowledge workspace for capturing ideas and exploring the connections between them.",
+      },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       {
