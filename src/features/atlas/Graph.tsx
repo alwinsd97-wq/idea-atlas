@@ -43,6 +43,7 @@ function Node({
   position,
   selected,
   focused,
+  connected,
   degree,
   onSelect,
 }: {
@@ -50,13 +51,14 @@ function Node({
   position: Vector3;
   selected: boolean;
   focused: boolean;
+  connected: boolean;
   degree: number;
   onSelect: () => void;
 }) {
   const [hover, setHover] = useState(false);
   const color = TYPE_COLORS[entry.type];
   const radius = 0.105 + Math.min(degree, 6) * 0.012;
-  const dimmed = focused && !selected;
+  const dimmed = focused && !selected && !connected;
   return (
     <group position={position}>
       <mesh
@@ -176,11 +178,11 @@ function Scene({
             position={points.get(entry.id)!}
             selected={selected === entry.id}
             focused={Boolean(selected)}
+            connected={Boolean(selected && neighbours?.has(entry.id))}
             degree={degree.get(entry.id) ?? 0}
             onSelect={() => onSelect(entry.id)}
           />
         ))}
-        {selected && neighbours?.size === 0 && null}
       </group>
       <OrbitControls
         ref={controls}
