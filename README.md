@@ -82,6 +82,8 @@ bun run build
 bun run lint
 ~~~
 
+The browser smoke test runs in GitHub Actions with Playwright and Chromium. It covers entry creation, search, refresh persistence, JSON backup export/import, and snapshot creation.
+
 GitHub Actions runs ESLint, the automated test suite, and the production build on pushes to `main` or `fix/**` branches and on pull requests targeting `main`.
 
 ## Data, privacy, and backups
