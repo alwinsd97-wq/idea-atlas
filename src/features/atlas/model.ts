@@ -1,0 +1,38 @@
+export type EntryType = 'Idea' | 'Discovery' | 'Project';
+export type Entry = { id: string; title: string; content: string; type: EntryType; tags: string[]; demo: boolean; updated: string };
+export type Relationship = { source: string; target: string };
+export type AtlasData = { entries: Entry[]; relationships: Relationship[] };
+export const STORAGE_KEY = 'ideaatlas.v1';
+export const TYPES: EntryType[] = ['Idea', 'Discovery', 'Project'];
+export const TYPE_COLORS = { Idea: '#76dccc', Discovery: '#a7a0f5', Project: '#ebbb7c' };
+const samples: [string, string, EntryType, string[], string][] = [
+ ['1', 'The art of noticing', 'Idea', ['creativity', 'mindfulness'], 'Great ideas rarely arrive fully formed. They begin with a small observation — something unexpected in the familiar.\n\nBuild a daily practice of collecting these moments. Pay attention to what makes you pause, what feels out of place, and what sparks a question. Noticing is a creative skill we can cultivate.'],
+ ['2', 'A second brain', 'Project', ['knowledge', 'systems'], 'A personal knowledge system that makes ideas easier to find, develop, and connect. Capture first, organize lightly, and let connections reveal the bigger picture.'],
+ ['3', 'Everything is connected', 'Discovery', ['systems', 'creativity'], 'Ideas become more valuable when they meet other ideas. A network of small observations can reveal patterns that are invisible in isolation.'],
+ ['4', 'Designing for curiosity', 'Idea', ['design', 'creativity'], 'What if an interface invited exploration instead of demanding completion? Design with a little room for surprise, serendipity, and playful discovery.'],
+ ['5', 'Slow productivity', 'Discovery', ['mindfulness', 'work'], 'Do fewer things, work at a natural pace, and obsess over quality. Sustainable creative work comes from attention, not constant acceleration.'],
+ ['6', 'Creative rituals', 'Project', ['creativity', 'work'], 'Create a small repeatable ritual for beginning creative work. An open notebook, a quiet space, and twenty minutes of uninterrupted attention.'],
+ ['7', 'Patterns in nature', 'Discovery', ['systems', 'nature'], 'Branching trees, river deltas, and neural networks share a visual language. Look at natural systems for inspiration in organizing complex information.'],
+ ['8', 'Digital gardens', 'Idea', ['knowledge', 'design'], 'A collection of evolving notes rather than finished articles. Tend to ideas over time, add new connections, and let unfinished thinking remain visible.'],
+ ['9', 'Learning in public', 'Project', ['knowledge', 'work'], 'Share the process, not just the outcome. Document discoveries, ask better questions, and turn feedback into the next iteration.'],
+ ['10', 'The adjacent possible', 'Discovery', ['creativity', 'systems'], 'New possibilities emerge at the edges of what already exists. Innovation is often a new combination of familiar ingredients.'],
+ ['11', 'Spaces for deep work', 'Idea', ['design', 'mindfulness'], 'Make environments that protect attention. Reduce competing signals and create a clear invitation to focus.'],
+ ['12', 'Field notes', 'Project', ['nature', 'knowledge'], 'Collect observations from the world outside the screen. Sketch, describe, and revisit them to uncover unexpected connections.'],
+];
+export function demoData(): AtlasData {
+ return { entries: samples.map(([id,title,type,tags,content]) => ({ id,title,type,tags,content,demo:true,updated:'2026-12-25T09:00:00.000Z' })), relationships: [['1','4'],['1','6'],['1','5'],['2','3'],['2','8'],['2','9'],['3','7'],['3','10'],['4','8'],['4','11'],['5','11'],['6','9'],['7','12'],['8','10'],['9','12'],['10','1'],['12','1'],['7','2']].map(([source,target])=>({source:source!,target:target!})) };
+}
+export function removeEntry(data: AtlasData,id:string): AtlasData { return {entries:data.entries.filter(e=>e.id!==id),relationships:data.relationships.filter(r=>r.source!==id&&r.target!==id)}; }
+export function connect(data: AtlasData, source:string,target:string): AtlasData {
+ if(source===target||!data.entries.some(e=>e.id===source)||!data.entries.some(e=>e.id===target)||data.relationships.some(r=>(r.source===source&&r.target===target)||(r.source===target&&r.target===source))) return data;
+ return {...data,relationships:[...data.relationships,{source,target}]};
+}
+export function clearDemo(data:AtlasData):AtlasData { const keep = new Set(data.entries.filter(e=>!e.demo).map(e=>e.id)); return {entries:data.entries.filter(e=>keep.has(e.id)),relationships:data.relationships.filter(r=>keep.has(r.source)&&keep.has(r.target))}; }
+export function filterEntries(entries:Entry[],q='',type='',tag=''):Entry[] { return entries.filter(e=>(!type||e.type===type)&&(!tag||e.tags.includes(tag))&&`${e.title} ${e.content} ${e.tags.join(' ')}`.toLowerCase().includes(q.toLowerCase())); }
+export function neighbors(data:AtlasData,id:string):Entry[] { const ids=new Set(data.relationships.flatMap(r=>r.source===id?[r.target]:r.target===id?[r.source]:[]));return data.entries.filter(e=>ids.has(e.id)); }
+export function parseData(raw:string):AtlasData {
+ const data:unknown=JSON.parse(raw);
+ if(!data||typeof data!=='object'||!('entries' in data)||!('relationships' in data)||!Array.isArray(data.entries)||!Array.isArray(data.relationships))throw new Error('Invalid atlas');
+ const entries:Entry[]=data.entries.filter((e):e is Entry=>e&&typeof e.id==='string'&&typeof e.title==='string'&&typeof e.content==='string'&&TYPES.includes(e.type)&&Array.isArray(e.tags)&&e.tags.every((t:unknown)=>typeof t==='string')&&typeof e.demo==='boolean'&&typeof e.updated==='string');
+ const ids=new Set(entries.map(e=>e.id));return {entries,relationships:data.relationships.filter((r):r is Relationship=>r&&ids.has(r.source)&&ids.has(r.target)&&r.source!==r.target)};
+}
