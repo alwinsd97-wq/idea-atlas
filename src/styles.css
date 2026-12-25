@@ -68,3 +68,12 @@
 .snapshot-diff{display:grid;gap:6px;padding:10px;background:var(--secondary);border-radius:6px;font-size:10px;color:var(--muted-foreground)}
 .snapshot-diff b{color:var(--foreground);font-size:11px}
 @media(max-width:760px){.evidence-heading{flex-direction:column}.evidence-heading .secondary-button{width:100%}}
+
+
+/* Infinite idea-chain explorer */
+.branch-idea-button{width:100%;justify-content:center;margin-top:18px}
+.chain-hint{font-size:10px;line-height:1.65;color:var(--muted-foreground);margin:9px 0 22px}
+.chain-explorer{display:grid;gap:8px;margin:22px 0;padding-top:16px;border-top:1px solid var(--border)}
+.chain-explorer .detail-section-heading{margin:0}
+.chain-entry small{display:block;margin-top:4px;line-height:1.5}
+.chain-more{width:100%;justify-content:center;margin-top:4px}
