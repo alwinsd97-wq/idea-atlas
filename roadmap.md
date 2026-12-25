@@ -7,7 +7,9 @@
 - [x] Interactive 3D atlas with deterministic ID-based node positions.
 - [x] Search, type filters, tags, and route-persisted view state.
 - [x] Portable JSON export and validated restore.
-- [x] Named local snapshots with notes, restore, and deletion (up to 20).\n- [x] Snapshot comparison summaries for added, removed, and modified entries and connections.\n- [x] Evidence trails with validated HTTP(S) links for sources, experiments, and counter-arguments.
+- [x] Named local snapshots with notes, restore, and deletion (up to 20).
+- [x] Snapshot comparison summaries for added, removed, and modified entries and connections.
+- [x] Evidence trails with validated HTTP(S) links for sources, experiments, and counter-arguments.
 - [x] Graph focus mode: selected node and direct neighbors stay prominent; unrelated nodes and edges dim.
 - [x] Node scale reflects connection degree; labels appear on hover or selection.
 - [x] Reduced-motion preference respected by graph motion.
@@ -18,8 +20,6 @@
 
 ## IdeaAtlas 2.0 — next opportunities
 
-- [ ] Snapshot comparison with added, removed, and modified graph elements.
-- [ ] Evidence trails on entries (sources, experiments, counter-arguments).
 - [ ] Alternative graph layouts: flat 2D and focus-radial.
 - [ ] Read-only share links for small atlases and standalone JSON viewer exports.
 - [ ] Instanced rendering and performance profiling for large atlases.
