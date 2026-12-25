@@ -81,7 +81,7 @@ bun run build
 bun run lint
 ~~~
 
-GitHub Actions runs ESLint, the automated test suite, and the production build on pushes and pull requests to main.
+GitHub Actions runs ESLint, the automated test suite, and the production build on pushes to `main` or `fix/**` branches and on pull requests targeting `main`.
 
 ## Data, privacy, and backups
 
