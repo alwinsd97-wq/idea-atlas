@@ -1,5 +1,7 @@
 export type EntryType = 'Idea' | 'Discovery' | 'Project';
-export type Entry = { id: string; title: string; content: string; type: EntryType; tags: string[]; demo: boolean; updated: string };
+export type EvidenceType = 'source' | 'experiment' | 'counter-argument';
+export type EvidenceReference = { id: string; title: string; url: string; note: string; type: EvidenceType };
+export type Entry = { id: string; title: string; content: string; type: EntryType; tags: string[]; demo: boolean; updated: string; references?: EvidenceReference[] };
 export type Relationship = { source: string; target: string };
 export type AtlasData = { entries: Entry[]; relationships: Relationship[] };
 export const STORAGE_KEY = 'ideaatlas.v1';
@@ -53,11 +55,32 @@ export function parseData(raw: string): AtlasData {
        typeof e.demo !== 'boolean' || typeof e.updated !== 'string' || e.updated.length > 64) {
      throw new Error('An entry contains invalid or unsupported fields.');
    }
+   const rawReferences = e.references === undefined ? [] : e.references;
+   if (!Array.isArray(rawReferences) || rawReferences.length > 50) {
+     throw new Error('An entry has too many evidence references or an invalid references field.');
+   }
+   const references: EvidenceReference[] = rawReferences.map((reference: unknown) => {
+     if (!reference || typeof reference !== 'object') throw new Error('An evidence reference is invalid.');
+     const item = reference as Record<string, unknown>;
+     if (typeof item.id !== 'string' || !item.id.trim() || item.id.length > 128 ||
+         typeof item.title !== 'string' || !item.title.trim() || item.title.length > 160 ||
+         typeof item.url !== 'string' || item.url.length > 2048 ||
+         typeof item.note !== 'string' || item.note.length > 500 ||
+         !['source', 'experiment', 'counter-argument'].includes(String(item.type))) {
+       throw new Error('An evidence reference contains invalid fields.');
+     }
+     let parsedUrl: URL;
+     try { parsedUrl = new URL(item.url); } catch { throw new Error('Evidence URLs must be valid HTTP or HTTPS links.'); }
+     if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+       throw new Error('Evidence URLs must use HTTP or HTTPS.');
+     }
+     return { id: item.id, title: item.title.trim(), url: parsedUrl.toString(), note: item.note.trim(), type: item.type as EvidenceType };
+   });
    ids.add(e.id);
    entries.push({
      id: e.id, title: e.title.trim(), content: e.content, type: e.type as EntryType,
      tags: [...new Set((e.tags as string[]).map(tag => tag.trim().replace(/^#/, '')).filter(Boolean))],
-     demo: e.demo, updated: e.updated,
+     demo: e.demo, updated: e.updated, references,
    });
  }
  const seen = new Set<string>();
