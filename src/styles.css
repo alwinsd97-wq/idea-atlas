@@ -86,3 +86,11 @@
 .graph-2d-empty{fill:var(--muted-foreground);font:500 14px 'DM Sans',sans-serif}
 @media(max-width:760px){.atlas-title{flex-wrap:wrap}.atlas-title .graph-layout-switch{order:3;margin-left:38px}.graph-layout-switch button{padding:7px 8px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.graph-layout-switch button,.graph-2d-node circle{transition:none}}
+
+/* Infinite idea-chain explorer */
+.branch-idea-button{width:100%;justify-content:center;margin-top:18px}
+.chain-hint{font-size:10px;line-height:1.65;color:var(--muted-foreground);margin:9px 0 22px}
+.chain-explorer{display:grid;gap:8px;margin:22px 0;padding-top:16px;border-top:1px solid var(--border)}
+.chain-explorer .detail-section-heading{margin:0}
+.chain-entry small{display:block;margin-top:4px;line-height:1.5}
+.chain-more{width:100%;justify-content:center;margin-top:4px}
