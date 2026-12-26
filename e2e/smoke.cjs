@@ -28,10 +28,19 @@ const { chromium } = require('playwright');
     await page.getByRole('heading', { name: 'Create a new branch' }).waitFor();
     await page.getByLabel('Title').fill('Playwright child branch');
     await page.getByLabel('Your note').fill('A second thought connected to the first one.');
+    await page.getByLabel('Relationship type for new connections').selectOption('supports');
     await page.getByRole('button', { name: 'Save entry' }).click();
     await page.getByRole('heading', { name: 'Playwright child branch' }).first().waitFor();
-    await page.locator('.detail-panel .connected-entry').filter({ hasText: 'Playwright smoke test idea' }).first().waitFor();
+    const parentConnection = page.locator('.detail-panel .connected-entry').filter({ hasText: 'Playwright smoke test idea' }).first();
+    await parentConnection.getByText('Idea · supports').waitFor();
     await page.locator('.chain-explorer').getByText('Playwright smoke test idea').waitFor();
+
+    // Changing the editor's default must not silently retype an existing edge.
+    await page.getByRole('button', { name: 'Edit entry' }).click();
+    await page.getByLabel('Relationship type for new connections').selectOption('challenges');
+    await page.getByRole('button', { name: 'Save entry' }).click();
+    const preservedConnection = page.locator('.detail-panel .connected-entry').filter({ hasText: 'Playwright smoke test idea' }).first();
+    await preservedConnection.getByText('Idea · supports').waitFor();
 
     await page.keyboard.press('Escape');
     await page.locator('.detail-panel').waitFor({ state: 'detached' });
@@ -61,7 +70,7 @@ const { chromium } = require('playwright');
     await page.getByText('Browser test checkpoint').waitFor();
 
     if (failures.length) throw new Error(`Browser errors: ${failures.join('; ')}`);
-    console.log('E2E PASS: create, search, refresh persistence, JSON export/import, and snapshot save.');
+    console.log('E2E PASS: create, typed relationship creation, relationship preservation on edit, search, refresh persistence, JSON export/import, and snapshot save.');
   } finally {
     await browser.close();
   }

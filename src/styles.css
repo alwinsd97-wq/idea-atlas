@@ -132,3 +132,8 @@
 .relationship-legend-swatch.pattern-long-dash{border-top-style:dashed;border-top-width:3px}
 .relationship-legend-swatch.pattern-dotted{border-top-style:dotted}
 @media(max-width:760px){.relationship-legend{top:auto;bottom:12px;right:12px;max-width:calc(100% - 24px);gap:7px 9px;padding:7px 8px}.relationship-legend-title{display:none}.relationship-legend-item{font-size:7px}.relationship-legend-swatch{width:12px}}
+
+/* Typed relationship selector */
+.field select{background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:6px;padding:11px 12px;width:100%;font-size:12px}
+.field select:focus{border-color:var(--mint)}
+.field select option{background:var(--card);color:var(--foreground)}

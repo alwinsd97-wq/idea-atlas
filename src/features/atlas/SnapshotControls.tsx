@@ -16,9 +16,9 @@ function readSnapshots(): Snapshot[] {
     return parsed.filter((item): item is Snapshot => {
       if (!item || typeof item !== 'object') return false;
       const value = item as Record<string, unknown>;
-      if (typeof value.id !== 'string' || typeof value.name !== 'string' ||
-          typeof value.createdAt !== 'string' || typeof value.note !== 'string' || !('data' in value)) return false;
-      try { parseData(JSON.stringify(value.data)); return true; } catch { return false; }
+      if (typeof value['id'] !== 'string' || typeof value['name'] !== 'string' ||
+          typeof value['createdAt'] !== 'string' || typeof value['note'] !== 'string' || !('data' in value)) return false;
+      try { parseData(JSON.stringify(value['data'])); return true; } catch { return false; }
     }).slice(0, 20);
   } catch {
     return [];

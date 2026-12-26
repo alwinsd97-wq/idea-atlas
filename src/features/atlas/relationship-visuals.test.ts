@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { RELATIONSHIP_TYPES } from './model';
 import {
   getRelationshipLegend,
   getRelationshipType,
   getRelationshipVisualStyle,
-  RELATIONSHIP_KINDS,
 } from './relationship-visuals';
 
 describe('typed relationship visual language', () => {
   it('defines a unique visual treatment for every supported relationship kind', () => {
-    const styles = RELATIONSHIP_KINDS.map((type) => getRelationshipVisualStyle({ type }));
-    expect(styles.map((style) => style.type)).toEqual(RELATIONSHIP_KINDS);
-    expect(new Set(styles.map((style) => style.color)).size).toBe(RELATIONSHIP_KINDS.length);
+    const styles = RELATIONSHIP_TYPES.map((type) => getRelationshipVisualStyle({ type }));
+    expect(styles.map((style) => style.type)).toEqual(RELATIONSHIP_TYPES);
+    expect(new Set(styles.map((style) => style.color)).size).toBe(RELATIONSHIP_TYPES.length);
     expect(styles.find((style) => style.type === 'challenges')?.pattern).toBe('dashed');
     expect(styles.find((style) => style.type === 'extends')?.pattern).toBe('long-dash');
     expect(styles.find((style) => style.type === 'cites')?.pattern).toBe('dotted');
