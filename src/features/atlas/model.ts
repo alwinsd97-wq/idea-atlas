@@ -2,7 +2,10 @@ export type EntryType = 'Idea' | 'Discovery' | 'Project';
 export type EvidenceType = 'source' | 'experiment' | 'counter-argument';
 export type EvidenceReference = { id: string; title: string; url: string; note: string; type: EvidenceType };
 export type Entry = { id: string; title: string; content: string; type: EntryType; tags: string[]; demo: boolean; updated: string; references?: EvidenceReference[] };
-export type Relationship = { source: string; target: string };
+export const RELATIONSHIP_TYPES = ['related-to', 'supports', 'challenges', 'extends', 'cites'] as const;
+export type RelationshipType = typeof RELATIONSHIP_TYPES[number];
+/** Optional at the raw boundary for v1 compatibility; parseData normalizes legacy links. */
+export type Relationship = { source: string; target: string; type?: RelationshipType | undefined };
 export type AtlasData = { entries: Entry[]; relationships: Relationship[] };
 export const STORAGE_KEY = 'ideaatlas.v1';
 export const TYPES: EntryType[] = ['Idea', 'Discovery', 'Project'];
@@ -22,12 +25,12 @@ const samples: [string, string, EntryType, string[], string][] = [
  ['12', 'Field notes', 'Project', ['nature', 'knowledge'], 'Collect observations from the world outside the screen. Sketch, describe, and revisit them to uncover unexpected connections.'],
 ];
 export function demoData(): AtlasData {
- return { entries: samples.map(([id,title,type,tags,content]) => ({ id,title,type,tags,content,demo:true,updated:'2026-12-25T09:00:00.000Z',references:[] })), relationships: [['1','4'],['1','6'],['1','5'],['2','3'],['2','8'],['2','9'],['3','7'],['3','10'],['4','8'],['4','11'],['5','11'],['6','9'],['7','12'],['8','10'],['9','12'],['10','1'],['12','1'],['7','2']].map(([source,target])=>({source:source!,target:target!})) };
+ return { entries: samples.map(([id,title,type,tags,content]) => ({ id,title,type,tags,content,demo:true,updated:'2026-12-25T09:00:00.000Z',references:[] })), relationships: [['1','4'],['1','6'],['1','5'],['2','3'],['2','8'],['2','9'],['3','7'],['3','10'],['4','8'],['4','11'],['5','11'],['6','9'],['7','12'],['8','10'],['9','12'],['10','1'],['12','1'],['7','2']].map(([source,target])=>({source:source!,target:target!,type:'related-to' as const})) };
 }
 export function removeEntry(data: AtlasData,id:string): AtlasData { return {entries:data.entries.filter(e=>e.id!==id),relationships:data.relationships.filter(r=>r.source!==id&&r.target!==id)}; }
-export function connect(data: AtlasData, source:string,target:string): AtlasData {
- if(source===target||!data.entries.some(e=>e.id===source)||!data.entries.some(e=>e.id===target)||data.relationships.some(r=>(r.source===source&&r.target===target)||(r.source===target&&r.target===source))) return data;
- return {...data,relationships:[...data.relationships,{source,target}]};
+export function connect(data: AtlasData, source:string,target:string,type:RelationshipType='related-to'): AtlasData {
+ if(source===target||!data.entries.some(e=>e.id===source)||!data.entries.some(e=>e.id===target)||!RELATIONSHIP_TYPES.includes(type)||data.relationships.some(r=>(r.source===source&&r.target===target)||(r.source===target&&r.target===source))) return data;
+ return {...data,relationships:[...data.relationships,{source,target,type}]};
 }
 export function clearDemo(data:AtlasData):AtlasData { const keep = new Set(data.entries.filter(e=>!e.demo).map(e=>e.id)); return {entries:data.entries.filter(e=>keep.has(e.id)),relationships:data.relationships.filter(r=>keep.has(r.source)&&keep.has(r.target))}; }
 export function filterEntries(entries:Entry[],q='',type='',tag=''):Entry[] { return entries.filter(e=>(!type||e.type===type)&&(!tag||e.tags.includes(tag))&&`${e.title} ${e.content} ${e.tags.join(' ')}`.toLowerCase().includes(q.toLowerCase())); }
@@ -77,41 +80,41 @@ export function parseData(raw: string): AtlasData {
  for (const value of parsed.entries) {
    if (!value || typeof value !== 'object') throw new Error('Invalid entry in backup.');
    const e = value as Record<string, unknown>;
-   if (typeof e.id !== 'string' || !e.id.trim() || e.id.length > 128 || ids.has(e.id) ||
-       typeof e.title !== 'string' || !e.title.trim() || e.title.length > 120 ||
-       typeof e.content !== 'string' || e.content.length > 200_000 ||
-       typeof e.type !== 'string' || !TYPES.includes(e.type as EntryType) ||
-       !Array.isArray(e.tags) || e.tags.length > 50 ||
-       !e.tags.every((tag: unknown) => typeof tag === 'string' && tag.trim().length > 0 && tag.length <= 40) ||
-       typeof e.demo !== 'boolean' || typeof e.updated !== 'string' || e.updated.length > 64) {
+   if (typeof e['id'] !== 'string' || !e['id'].trim() || e['id'].length > 128 || ids.has(e['id']) ||
+       typeof e['title'] !== 'string' || !e['title'].trim() || e['title'].length > 120 ||
+       typeof e['content'] !== 'string' || e['content'].length > 200_000 ||
+       typeof e['type'] !== 'string' || !TYPES.includes(e['type'] as EntryType) ||
+       !Array.isArray(e['tags']) || e['tags'].length > 50 ||
+       !e['tags'].every((tag: unknown) => typeof tag === 'string' && tag.trim().length > 0 && tag.length <= 40) ||
+       typeof e['demo'] !== 'boolean' || typeof e['updated'] !== 'string' || e['updated'].length > 64) {
      throw new Error('An entry contains invalid or unsupported fields.');
    }
-   const rawReferences = e.references === undefined ? [] : e.references;
+   const rawReferences = e['references'] === undefined ? [] : e['references'];
    if (!Array.isArray(rawReferences) || rawReferences.length > 50) {
      throw new Error('An entry has too many evidence references or an invalid references field.');
    }
    const references: EvidenceReference[] = rawReferences.map((reference: unknown) => {
      if (!reference || typeof reference !== 'object') throw new Error('An evidence reference is invalid.');
      const item = reference as Record<string, unknown>;
-     if (typeof item.id !== 'string' || !item.id.trim() || item.id.length > 128 ||
-         typeof item.title !== 'string' || !item.title.trim() || item.title.length > 160 ||
-         typeof item.url !== 'string' || item.url.length > 2048 ||
-         typeof item.note !== 'string' || item.note.length > 500 ||
-         !['source', 'experiment', 'counter-argument'].includes(String(item.type))) {
+     if (typeof item['id'] !== 'string' || !item['id'].trim() || item['id'].length > 128 ||
+         typeof item['title'] !== 'string' || !item['title'].trim() || item['title'].length > 160 ||
+         typeof item['url'] !== 'string' || item['url'].length > 2048 ||
+         typeof item['note'] !== 'string' || item['note'].length > 500 ||
+         !['source', 'experiment', 'counter-argument'].includes(String(item['type']))) {
        throw new Error('An evidence reference contains invalid fields.');
      }
      let parsedUrl: URL;
-     try { parsedUrl = new URL(item.url); } catch { throw new Error('Evidence URLs must be valid HTTP or HTTPS links.'); }
+     try { parsedUrl = new URL(item['url']); } catch { throw new Error('Evidence URLs must be valid HTTP or HTTPS links.'); }
      if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
        throw new Error('Evidence URLs must use HTTP or HTTPS.');
      }
-     return { id: item.id, title: item.title.trim(), url: parsedUrl.toString(), note: item.note.trim(), type: item.type as EvidenceType };
+     return { id: item['id'], title: item['title'].trim(), url: parsedUrl.toString(), note: item['note'].trim(), type: item['type'] as EvidenceType };
    });
-   ids.add(e.id);
+   ids.add(e['id']);
    entries.push({
-     id: e.id, title: e.title.trim(), content: e.content, type: e.type as EntryType,
-     tags: [...new Set((e.tags as string[]).map(tag => tag.trim().replace(/^#/, '')).filter(Boolean))],
-     demo: e.demo, updated: e.updated, references,
+     id: e['id'], title: e['title'].trim(), content: e['content'], type: e['type'] as EntryType,
+     tags: [...new Set((e['tags'] as string[]).map(tag => tag.trim().replace(/^#/, '')).filter(Boolean))],
+     demo: e['demo'], updated: e['updated'], references,
    });
  }
  const seen = new Set<string>();
@@ -119,14 +122,18 @@ export function parseData(raw: string): AtlasData {
  for (const value of parsed.relationships) {
    if (!value || typeof value !== 'object') throw new Error('Invalid connection in backup.');
    const r = value as Record<string, unknown>;
-   if (typeof r.source !== 'string' || typeof r.target !== 'string' ||
-       !ids.has(r.source) || !ids.has(r.target) || r.source === r.target) {
+   if (typeof r['source'] !== 'string' || typeof r['target'] !== 'string' ||
+       !ids.has(r['source']) || !ids.has(r['target']) || r['source'] === r['target']) {
      throw new Error('A connection points to a missing or identical entry.');
    }
-   const key = [r.source, r.target].sort().join('\u0000');
+   const relationshipType = r['type'] === undefined ? 'related-to' : r['type'];
+   if (typeof relationshipType !== 'string' || !RELATIONSHIP_TYPES.includes(relationshipType as RelationshipType)) {
+     throw new Error('A connection has an unsupported relationship type.');
+   }
+   const key = [r['source'], r['target']].sort().join('\u0000');
    if (!seen.has(key)) {
      seen.add(key);
-     relationships.push({ source: r.source, target: r.target });
+     relationships.push({ source: r['source'], target: r['target'], type: relationshipType as RelationshipType });
    }
  }
  return { entries, relationships };
@@ -137,10 +144,10 @@ export function parseBackup(raw: string): AtlasData {
  if (parsed && typeof parsed === 'object' &&
      ('format' in parsed || 'version' in parsed || 'data' in parsed)) {
    const backup = parsed as Record<string, unknown>;
-   if (backup.format !== 'ideaatlas-backup' || backup.version !== 1 || !('data' in backup)) {
+   if (backup['format'] !== 'ideaatlas-backup' || backup['version'] !== 1 || !('data' in backup)) {
      throw new Error('Unsupported or invalid IdeaAtlas backup format.');
    }
-   return parseData(JSON.stringify(backup.data));
+   return parseData(JSON.stringify(backup['data']));
  }
  return parseData(raw);
 }
