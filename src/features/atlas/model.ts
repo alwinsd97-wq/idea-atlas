@@ -32,6 +32,37 @@ export function connect(data: AtlasData, source:string,target:string): AtlasData
 export function clearDemo(data:AtlasData):AtlasData { const keep = new Set(data.entries.filter(e=>!e.demo).map(e=>e.id)); return {entries:data.entries.filter(e=>keep.has(e.id)),relationships:data.relationships.filter(r=>keep.has(r.source)&&keep.has(r.target))}; }
 export function filterEntries(entries:Entry[],q='',type='',tag=''):Entry[] { return entries.filter(e=>(!type||e.type===type)&&(!tag||e.tags.includes(tag))&&`${e.title} ${e.content} ${e.tags.join(' ')}`.toLowerCase().includes(q.toLowerCase())); }
 export function neighbors(data:AtlasData,id:string):Entry[] { const ids=new Set(data.relationships.flatMap(r=>r.source===id?[r.target]:r.target===id?[r.source]:[]));return data.entries.filter(e=>ids.has(e.id)); }
+export type ChainStep = { entry: Entry; depth: number; parentId: string | null };
+/** Walk every reachable connection without imposing a chain-depth limit. */
+export function traceIdeaChain(data: AtlasData, startId: string): ChainStep[] {
+  const entries = new Map(data.entries.map((entry) => [entry.id, entry]));
+  const start = entries.get(startId);
+  if (!start) return [];
+  const adjacency = new Map<string, Set<string>>();
+  for (const relation of data.relationships) {
+    if (!entries.has(relation.source) || !entries.has(relation.target)) continue;
+    if (!adjacency.has(relation.source)) adjacency.set(relation.source, new Set());
+    if (!adjacency.has(relation.target)) adjacency.set(relation.target, new Set());
+    adjacency.get(relation.source)!.add(relation.target);
+    adjacency.get(relation.target)!.add(relation.source);
+  }
+  const visited = new Set([startId]);
+  const queue: ChainStep[] = [{ entry: start, depth: 0, parentId: null }];
+  const result: ChainStep[] = [];
+  for (let cursor = 0; cursor < queue.length; cursor += 1) {
+    const current = queue[cursor]!;
+    result.push(current);
+    for (const nextId of adjacency.get(current.entry.id) ?? []) {
+      if (visited.has(nextId)) continue;
+      const next = entries.get(nextId);
+      if (!next) continue;
+      visited.add(nextId);
+      queue.push({ entry: next, depth: current.depth + 1, parentId: current.entry.id });
+    }
+  }
+  return result;
+}
+
 export function parseData(raw: string): AtlasData {
  const parsed: unknown = JSON.parse(raw);
  if (!parsed || typeof parsed !== 'object' || !('entries' in parsed) || !('relationships' in parsed) ||

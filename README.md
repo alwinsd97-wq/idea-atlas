@@ -24,8 +24,8 @@ Notes are easy to collect and hard to connect. IdeaAtlas treats a personal knowl
 ## Features
 
 - **Capture and organise:** create, edit, and delete ideas, discoveries, and projects.
-- **Connect thoughts:** create undirected relationships and move between connected entries.
-- **Explore in 3D:** orbit, zoom, pan, focus nodes, pause motion, and reset the camera.
+- **Connect thoughts:** create undirected relationships and move between connected entries.\n- **Grow idea chains:** branch from any selected idea, keep branching from new ideas without a fixed depth cap, and explore every reachable connection in incrementally loaded layers.
+- **Explore in 3D, 2D, or radial:** orbit the immersive universe, use a lightweight SVG map, or centre a selected idea and its direct neighbours. Layout choice is bookmarkable.
 - **Find anything:** search titles, notes, and tags; combine type and tag filters.
 - **Keep context:** search and filter state is represented in route query parameters.
 - **Protect personal work:** demo entries are clearly labelled; clear demo content without removing personal entries.

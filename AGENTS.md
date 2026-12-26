@@ -1,36 +1,25 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+# IdeaAtlas contributor guidance
 
-## What Lovable manages
+## Product constraints
+- Keep IdeaAtlas open-source, local-first, and usable without accounts, paid APIs, credit-based builders, or proprietary runtime services.
+- Make changes in this repository; do not route implementation through hosted app builders.
+- Preserve existing user data and backup compatibility. Any data-model change must include migration or backwards-compatible parsing and tests.
+- Clearly distinguish sourced facts, documented claims, hypotheses, and generated suggestions. Never present a scenario simulation as a prediction or as a real AGI simulation.
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
+## Architecture
+- Keep domain rules in src/features/atlas/model.ts and other pure modules; test them without a WebGL context.
+- Keep browser persistence in use-atlas.ts, scene rendering in Graph.tsx, and workspace UI in AtlasApp.tsx.
+- The immersive graph uses React Three Fiber and Drei. Keep ordinary controls and panels in the DOM.
+- The 2D and radial graph layouts use SVG and must remain keyboard accessible.
+- Keep search, filters, and graph layout in TanStack route search state when they represent navigable workspace state.
 
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+## Performance and accessibility
+- Keep the 3D device-pixel-ratio cap and avoid expensive per-frame React state updates.
+- Respect prefers-reduced-motion; keep a usable 2D alternative for users or devices without WebGL.
+- Provide keyboard interaction, visible focus styles, accessible labels, and responsive layouts.
+- Prefer deterministic, testable algorithms and avoid adding dependencies unless they provide clear value.
 
-## IdeaAtlas architecture
-- The interactive atlas is built on three.js with the `3d-game` skill. Before changing its rendering or performance, read that skill. Why: rendering defects often have non-obvious causes.
-- Keep the pure knowledge model, persistence hook, scene, and interface separated in `src/features/atlas`. Why: entry rules must be testable without WebGL.
-- This first version is explicitly local-first, with versioned browser storage and no sign-in or external API keys. Why: the requested experience works independently on a single browser.
-- Dashboard and atlas are TanStack routes; search and filters live in route search parameters. Why: navigation preserves an explorable and shareable view state.
+## Verification
+- Run bun run lint, bun run test -- --maxWorkers=2, and bun run build for implementation changes.
+- Update the roadmap and architecture docs when a milestone changes.
+- Keep pull requests small enough to review and include the checks that were run.

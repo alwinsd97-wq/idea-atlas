@@ -5,6 +5,7 @@ import { Vector3, type Group } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { TYPE_COLORS, type Entry, type Relationship } from './model';
 import { buildPositionMap3D } from './layout3d';
+import { computeGraphLayout2D, type GraphLayoutMode } from './layout2d';
 
 type Props = {
   entries: Entry[];
@@ -14,6 +15,7 @@ type Props = {
   paused: boolean;
   reset: number;
   compact?: boolean;
+  layout: GraphLayoutMode;
 };
 
 function positions(entries: Entry[]) {
@@ -99,6 +101,113 @@ function Node({
         </Html>
       )}
     </group>
+  );
+}
+
+function Graph2D({ entries, relationships, selected, onSelect, layout }: Props) {
+  const points = useMemo(
+    () => computeGraphLayout2D(entries, relationships, selected, layout === 'radial' ? 'radial' : '2d'),
+    [entries, relationships, selected, layout],
+  );
+  const { degree, adjacency } = useMemo(
+    () => graphMetrics(entries, relationships),
+    [entries, relationships],
+  );
+  const neighbours = selected ? adjacency.get(selected) : undefined;
+  const showLabels = entries.length <= 20;
+
+  return (
+    <svg
+      className="graph-2d-svg"
+      viewBox="0 0 1000 700"
+      role="group"
+      aria-label={layout === 'radial' ? 'Radial knowledge graph' : 'Two-dimensional knowledge graph'}
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <defs>
+        <pattern id="atlas-grid" width="34" height="34" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="#8ca3ad" opacity=".12" />
+        </pattern>
+      </defs>
+      <rect width="1000" height="700" fill="url(#atlas-grid)" />
+      {relationships.map((relation, index) => {
+        const start = points.get(relation.source);
+        const end = points.get(relation.target);
+        if (!start || !end) return null;
+        const connected = selected && (relation.source === selected || relation.target === selected);
+        return (
+          <line
+            key={`${relation.source}-${relation.target}-${index}`}
+            x1={start.x}
+            y1={start.y}
+            x2={end.x}
+            y2={end.y}
+            stroke={connected ? '#76dccc' : '#536477'}
+            strokeWidth={connected ? 2.2 : 1.15}
+            opacity={selected ? (connected ? 0.9 : 0.09) : 0.3}
+          />
+        );
+      })}
+      {entries.map((entry) => {
+        const point = points.get(entry.id);
+        if (!point) return null;
+        const isSelected = selected === entry.id;
+        const connected = Boolean(selected && neighbours?.has(entry.id));
+        const dimmed = Boolean(selected && !isSelected && !connected);
+        const radius = 8 + Math.min(degree.get(entry.id) ?? 0, 8) * 1.2;
+        const label = entry.title.length > 26 ? `${entry.title.slice(0, 24)}…` : entry.title;
+        return (
+          <g
+            key={entry.id}
+            className={`graph-2d-node ${isSelected ? 'selected' : ''}`}
+            role="button"
+            tabIndex={0}
+            aria-label={`Open ${entry.title}`}
+            aria-pressed={isSelected}
+            onClick={() => onSelect(entry.id)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onSelect(entry.id);
+              }
+            }}
+          >
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r={radius + (isSelected ? 9 : 5)}
+              fill={TYPE_COLORS[entry.type]}
+              opacity={dimmed ? 0.035 : isSelected ? 0.22 : 0.08}
+            />
+            <circle
+              cx={point.x}
+              cy={point.y}
+              r={radius + (isSelected ? 2 : 0)}
+              fill={TYPE_COLORS[entry.type]}
+              stroke={isSelected ? '#f0fff9' : '#14231f'}
+              strokeWidth={isSelected ? 2.5 : 1.5}
+              opacity={dimmed ? 0.25 : 1}
+            />
+            {(showLabels || isSelected || connected) && (
+              <text
+                x={point.x}
+                y={point.y + radius + 19}
+                textAnchor="middle"
+                className="graph-2d-label"
+                opacity={dimmed ? 0.28 : 0.95}
+              >
+                {label}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      {entries.length === 0 && (
+        <text x="500" y="350" textAnchor="middle" className="graph-2d-empty">
+          Add an idea to begin exploring your universe.
+        </text>
+      )}
+    </svg>
   );
 }
 
@@ -201,6 +310,14 @@ function Scene({
 }
 
 export default function Graph(props: Props) {
+  if (props.layout !== '3d') {
+    return (
+      <div className="graph-canvas graph-canvas-2d" data-testid="knowledge-graph">
+        <Graph2D {...props} />
+      </div>
+    );
+  }
+
   return (
     <div className="graph-canvas" data-testid="knowledge-graph">
       <Canvas
