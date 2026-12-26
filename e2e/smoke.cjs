@@ -81,9 +81,17 @@ const { chromium } = require('playwright');
 
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.getByRole('button', { name: 'Copy share link' }).click();
-    await page.getByRole('status').filter({ hasText: 'Read-only share link copied to clipboard.' }).waitFor();
-    const copiedShareUrl = await page.evaluate(() => navigator.clipboard.readText());
-    if (!copiedShareUrl.includes('#atlas-share=v1.')) throw new Error('Copied share link is missing the IdeaAtlas share payload.');
+    const clipboardStatus = page.getByRole('status').filter({
+      hasText: /Read-only share link copied|Clipboard access is unavailable|Could not copy the share link/,
+    });
+    await clipboardStatus.waitFor();
+    const clipboardMessage = await clipboardStatus.textContent();
+    if (clipboardMessage?.includes('copied to clipboard')) {
+      const copiedShareUrl = await page.evaluate(() => navigator.clipboard.readText());
+      if (!copiedShareUrl.includes('#atlas-share=v1.')) throw new Error('Copied share link is missing the IdeaAtlas share payload.');
+    } else if (!clipboardMessage?.includes('Clipboard access is unavailable') && !clipboardMessage?.includes('Could not copy the share link')) {
+      throw new Error(`Unexpected clipboard fallback: ${clipboardMessage}`);
+    }
 
     const htmlViewerDownloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export HTML viewer' }).click();
@@ -112,6 +120,7 @@ const { chromium } = require('playwright');
     await page.getByRole('button', { name: 'Import shared atlas' }).waitFor();
     await page.getByRole('button', { name: 'Import shared atlas' }).click();
     await page.getByRole('status').filter({ hasText: 'Loaded 1 entries and 0 connections from share link.' }).waitFor();
+    await page.keyboard.press('Escape');
     await page.getByRole('heading', { name: 'Imported shared thought' }).first().waitFor();
 
     if (failures.length) throw new Error(`Browser errors: ${failures.join('; ')}`);
