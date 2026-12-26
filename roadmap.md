@@ -27,8 +27,9 @@
 
 ## Intelligence exploration direction
 
+- [x] Add a local Discovery Lab that ranks unconnected idea pairs using shared tags and common neighbours, explains each signal, and lets users accept a connection.
 - [ ] Add first-class relationship types (supports, challenges, extends, cites, and related-to).
-- [ ] Add local graph discovery: shared tags, common neighbours, bridge nodes, and unexplored paths.
+- [ ] Extend local graph discovery with bridge-node analysis and unexplored paths.
 - [ ] Add a sourced AI/AGI/ASI research workspace with explicit evidence and hypothesis labels.
 - [ ] Add a transparent hypothetical scenario builder for intelligence-evolution assumptions.
 - [ ] Add optional AI-provider adapters without making external APIs mandatory.

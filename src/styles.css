@@ -94,3 +94,27 @@
 .chain-explorer .detail-section-heading{margin:0}
 .chain-entry small{display:block;margin-top:4px;line-height:1.5}
 .chain-more{width:100%;justify-content:center;margin-top:4px}
+
+
+/* Local-first discovery lab */
+.discovery-lab{display:grid;gap:12px;margin:28px 0 34px}
+.discovery-intro{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:22px;border:1px solid var(--border);border-radius:10px;background:radial-gradient(ellipse at top left,color-mix(in oklch,var(--mint) 9%,transparent),transparent 65%),var(--card)}
+.discovery-intro .eyebrow{display:flex;align-items:center;gap:7px;color:var(--mint)}
+.discovery-intro h2{font-size:20px;letter-spacing:-.5px;margin:10px 0 7px}
+.discovery-intro p{max-width:620px;font-size:11px;line-height:1.7;color:var(--muted-foreground)}
+.discovery-count{flex-shrink:0;padding:6px 9px;border:1px solid var(--border);border-radius:6px;color:var(--mint);font:600 10px 'DM Sans',sans-serif}
+.discovery-card{display:flex;align-items:center;gap:15px;padding:15px;border:1px solid var(--border);border-radius:9px;background:var(--card)}
+.discovery-score{display:grid;place-items:center;gap:2px;min-width:44px;color:var(--mint)}
+.discovery-score b{font-size:16px}
+.discovery-score small{font-size:8px;color:var(--muted-foreground)}
+.discovery-card-copy{min-width:0;flex:1}
+.discovery-pair{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.discovery-pair button{font-size:12px;font-weight:600;text-align:left}
+.discovery-pair button:hover{color:var(--mint)}
+.discovery-pair svg{color:var(--muted-foreground);flex-shrink:0}
+.discovery-card-copy>p{font-size:10px;color:var(--muted-foreground);line-height:1.6;margin-top:6px}
+.discovery-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.discovery-tags span{font-size:8px;padding:4px 6px;border-radius:4px;background:var(--secondary);color:var(--mint)}
+.discovery-connect{white-space:nowrap}
+.discovery-empty{border:1px dashed var(--border);border-radius:9px}
+@media(max-width:760px){.discovery-card{align-items:flex-start;flex-wrap:wrap}.discovery-score{min-width:35px}.discovery-card-copy{flex-basis:calc(100% - 55px)}.discovery-connect{width:100%;justify-content:center}.discovery-intro{padding:17px}.discovery-intro h2{font-size:17px}}
