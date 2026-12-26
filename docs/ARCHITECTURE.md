@@ -59,3 +59,5 @@ This is a local-first design, not an encrypted vault. Anyone with access to the 
 
 Pure domain rules and local discovery ranking are tested with Vitest. GitHub Actions installs the committed Bun lockfile, runs the test suite, and produces a production build on pushes and pull requests to main.
 \n- The selected graph layout is stored in TanStack route search state, so 3D, 2D, and radial views can be bookmarked and shared.\n- Flat 2D positions are generated from stable entry IDs; radial mode centres the selected entry and separates direct neighbours from the rest of the visible graph.\n
+
+Relationship semantics are stored on each edge. The `related-to` type is the neutral default; `supports`, `challenges`, `extends`, and `cites` express the user's declared relationship, not an automatically verified claim. Older v1 backups without a type are normalized to `related-to` when parsed.
