@@ -40,7 +40,7 @@ An atlas contains two collections:
 
 The model rejects malformed records, duplicate IDs, missing relationship endpoints, self-links, and oversized imports. Reversed duplicate relationships are normalized to a single connection.
 
-Relationship kinds remain undirected connections: a type labels the semantic category of a link, not a directional or causal claim. The 3D and SVG graph renderers share a color-and-line-pattern vocabulary and display a compact legend for the types present. Legacy or unsupported kinds use the neutral `related-to` style. Snapshot comparisons count a change to an existing link's type as a reclassification rather than as a new or deleted connection.
+Relationship kinds remain undirected connections: a type labels the user's declared semantic category of a link, not an automatic truth judgment or directional/causal claim. Supported kinds are `related-to`, `supports`, `challenges`, `extends`, and `cites`. The `parseData` boundary upgrades legacy untyped links to `related-to` and rejects unsupported kinds. New links default to `related-to`, and editing an entry preserves existing relationship types while applying the editor's selected type only to newly added connections. The 3D and SVG graph renderers share a color-and-line-pattern vocabulary and display a compact legend for the types present. Legacy or unsupported kinds use the neutral `related-to` style. Snapshot comparisons count a change to an existing link's type as a reclassification rather than as a new or deleted connection.
 
 ## Persistence and privacy
 
