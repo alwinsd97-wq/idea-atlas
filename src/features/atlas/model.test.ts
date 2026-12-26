@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clearDemo, connect, demoData, filterEntries, neighbors, parseBackup, parseData, removeEntry } from './model';
+import { clearDemo, connect, demoData, filterEntries, neighbors, parseBackup, parseData, removeEntry, traceIdeaChain } from './model';
 describe('Knowledge atlas rules',()=>{
  it('seeds clearly labeled demo entries',()=>{expect(demoData().entries.every(e=>e.demo)).toBe(true);expect(demoData().entries).toHaveLength(12);});
  it('removes entry relationships when deleting',()=>{const data=removeEntry(demoData(),'1');expect(data.entries.some(e=>e.id==='1')).toBe(false);expect(data.relationships.some(r=>r.source==='1'||r.target==='1')).toBe(false);});
@@ -15,3 +15,23 @@ describe('Knowledge atlas rules',()=>{
 });
  it('preserves evidence trails and remains compatible with older backups',()=>{const data=demoData();const legacy=parseData(JSON.stringify(data));expect(legacy.entries[0]?.references).toEqual([]);const withEvidence={...data,entries:data.entries.map((entry,index)=>index===0?{...entry,references:[{id:'ref-1',title:'Research paper',url:'https://example.org/paper',note:'Supports the hypothesis',type:'source'}]}:entry)};expect(parseData(JSON.stringify(withEvidence)).entries[0]?.references?.[0]?.title).toBe('Research paper');});
  it('rejects unsafe evidence URLs and malformed evidence metadata',()=>{const data=demoData();const invalid={...data,entries:data.entries.map((entry,index)=>index===0?{...entry,references:[{id:'x',title:'Unsafe link',url:'javascript:alert(1)',note:'',type:'source'}]}:entry)};expect(()=>parseData(JSON.stringify(invalid))).toThrow(/HTTP or HTTPS/);});
+
+
+describe('unbounded idea-chain traversal', () => {
+ it('follows a deep chain without a fixed depth cap', () => {
+  const base=demoData().entries[0]!;
+  const entries=Array.from({length:1200},(_,index)=>({...base,id:`chain-${index}`,title:`Chain ${index}`}));
+  const relationships=entries.slice(1).map((entry,index)=>({source:entries[index]!.id,target:entry.id}));
+  const chain=traceIdeaChain({entries,relationships},'chain-0');
+  expect(chain).toHaveLength(1200);
+  expect(chain[1]).toMatchObject({depth:1,parentId:'chain-0'});
+  expect(chain.at(-1)).toMatchObject({depth:1199,parentId:'chain-1198'});
+ });
+ it('handles cycles and branches once, and returns an empty chain for an unknown idea', () => {
+  const data=demoData(); const chain=traceIdeaChain(data,'1');
+  expect(chain[0]).toMatchObject({entry:{id:'1'},depth:0,parentId:null});
+  expect(new Set(chain.map(step=>step.entry.id)).size).toBe(chain.length);
+  expect(chain.some(step=>step.entry.id==='2')).toBe(true);
+  expect(traceIdeaChain(data,'missing')).toEqual([]);
+ });
+});
