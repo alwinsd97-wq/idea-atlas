@@ -45,7 +45,7 @@ describe('share utilities', () => {
           references: [],
         },
       ],
-      relationships: [{ source: 'utf8-1', target: 'utf8-2' }],
+      relationships: [{ source: 'utf8-1', target: 'utf8-2', type: 'related-to' }],
     };
 
     const hash = encodeAtlasShareHash(sample);
