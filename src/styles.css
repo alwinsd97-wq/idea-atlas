@@ -137,3 +137,10 @@
 .field select{background:var(--card);color:var(--foreground);border:1px solid var(--border);border-radius:6px;padding:11px 12px;width:100%;font-size:12px}
 .field select:focus{border-color:var(--mint)}
 .field select option{background:var(--card);color:var(--foreground)}
+
+/* Integrated command palette and read-only sharing */
+.command-palette-trigger{flex:none;margin-left:-5px}
+.command-palette-trigger:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.share-section{display:grid;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.share-section>p{max-width:560px;line-height:1.6}
+.share-section .share-controls{margin-top:0}

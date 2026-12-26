@@ -28,7 +28,7 @@ flowchart TD
 | src/features/atlas/layout2d.ts | Deterministic 2D positions and selected-node radial neighbourhood layout |
 | src/features/atlas/layout3d.ts | Deterministic ID-based 3D node positions |
 | src/features/atlas/model.ts | Unbounded breadth-first traversal of all ideas reachable from a selected entry |
-| src/features/atlas/BackupControls.tsx | Portable JSON backup export and validated restore |
+| src/features/atlas/BackupControls.tsx | JSON backup, read-only share-link import/copy, and offline HTML viewer export |\n| src/features/atlas/CommandPalette.tsx | Keyboard-first command palette for workspace actions, graph layouts, discovery insights, and entry search |
 | src/routes | TanStack Start route definitions and application shell |
 
 ## Data model
@@ -62,7 +62,7 @@ This is a local-first design, not an encrypted vault. Anyone with access to the 
 
 ## Quality strategy
 
-Pure domain rules are tested with Vitest. GitHub Actions installs the committed Bun lockfile, runs the test suite, and produces a production build on pushes and pull requests to main.
+Pure domain rules and UI flows are tested with Vitest and Playwright. GitHub Actions installs the committed Bun lockfile, runs strict TypeScript, ESLint, the test suite, a production build, and browser smoke tests on pushes and pull requests to main.
 
 - The selected graph layout is stored in TanStack route search state, so 3D, 2D, and radial views can be bookmarked and shared.
 - Flat 2D positions are generated from stable entry IDs; radial mode centres the selected entry and separates direct neighbours from the rest of the visible graph.

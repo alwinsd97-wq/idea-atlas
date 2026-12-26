@@ -14,7 +14,7 @@
 - [x] Graph focus mode: selected node and direct neighbors stay prominent; unrelated nodes and edges dim.
 - [x] Node scale reflects connection degree; labels appear on hover or selection.
 - [x] Reduced-motion preference respected by graph motion.
-- [x] Keyboard shortcuts: / focuses search and Escape clears selection when no dialog is open.
+- [x] Keyboard shortcuts: / focuses search, Escape clears selection when no dialog is open, and Cmd/Ctrl+K opens the command palette.\n- [x] Command palette actions for navigation, layouts, discovery insights, entry search, new entries, and branching.
 - [x] Mobile entry inspector presented as a bottom sheet.
 - [x] Unit/component tests and Playwright browser smoke tests.
 - [x] GitHub Actions lint, test, production build, and browser test jobs.
@@ -22,7 +22,7 @@
 ## IdeaAtlas 2.0 — next opportunities
 
 - [x] Alternative graph layouts: flat 2D and focus-radial, with shareable route state.
-- [ ] Read-only share links for small atlases and standalone JSON viewer exports.
+- [x] Read-only share links for small atlases and standalone offline HTML viewer exports, with validated import.
 - [ ] Instanced rendering and performance profiling for large atlases.
 - [ ] Optional encrypted backups and user-controlled sync.
 
