@@ -147,7 +147,7 @@ export function parseBackup(raw: string): AtlasData {
    if (backup['format'] !== 'ideaatlas-backup' || backup['version'] !== 1 || !('data' in backup)) {
      throw new Error('Unsupported or invalid IdeaAtlas backup format.');
    }
-   return parseData(JSON.stringify(backup.data));
+   return parseData(JSON.stringify(backup['data']));
  }
  return parseData(raw);
 }
