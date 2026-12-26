@@ -22,7 +22,7 @@ flowchart TD
 | src/features/atlas/model.ts | Entry and relationship types, seed data, filtering, graph-neighbour lookup, safe import parsing |
 | src/features/atlas/use-atlas.ts | Loads, validates, and persists the versioned browser workspace |
 | src/features/atlas/AtlasApp.tsx | Dashboard, search, filters, editor, detail panel, settings, and route-aware workspace views |
-| src/features/atlas/Graph.tsx | 3D node placement, relationship lines, camera controls, selection, and reduced-motion-aware animation |
+| src/features/atlas/Graph.tsx | 3D scene plus accessible SVG rendering for flat 2D and focus-radial layouts |\n| src/features/atlas/layout2d.ts | Deterministic 2D positions and selected-node radial neighbourhood layout |\n| src/features/atlas/layout3d.ts | Deterministic ID-based 3D node positions |
 | src/features/atlas/BackupControls.tsx | Portable JSON backup export and validated restore |
 | src/routes | TanStack Start route definitions and application shell |
 
@@ -47,7 +47,7 @@ This is a local-first design, not an encrypted vault. Anyone with access to the 
 
 ## Rendering decisions
 
-- The graph is rendered with Three.js through React Three Fiber and Drei.
+- The immersive graph is rendered with Three.js through React Three Fiber and Drei; flat and radial layouts use accessible SVG without WebGL.
 - Node positions are generated deterministically from entry order, so the same collection produces a stable layout.
 - The graph is lazy-loaded so the dashboard can render its surrounding interface while the 3D scene loads.
 - Device pixel ratio is capped to reduce GPU cost on integrated graphics.
@@ -56,3 +56,4 @@ This is a local-first design, not an encrypted vault. Anyone with access to the 
 ## Quality strategy
 
 Pure domain rules are tested with Vitest. GitHub Actions installs the committed Bun lockfile, runs the test suite, and produces a production build on pushes and pull requests to main.
+\n- The selected graph layout is stored in TanStack route search state, so 3D, 2D, and radial views can be bookmarked and shared.\n- Flat 2D positions are generated from stable entry IDs; radial mode centres the selected entry and separates direct neighbours from the rest of the visible graph.\n
