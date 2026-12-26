@@ -121,3 +121,14 @@
 .path-step.current{border-color:var(--mint);color:var(--mint)}
 .path-step>svg{color:var(--muted-foreground);margin-left:2px}
 @media(max-width:760px){.insights-panel{grid-template-columns:1fr}.suggestion-card{flex-wrap:wrap}.suggestion-connect{width:100%}}
+
+/* Semantic relationship styles shared by 3D, 2D, and radial graphs */
+.graph-canvas{position:relative}
+.relationship-legend{position:absolute;top:14px;right:14px;z-index:8;display:flex;align-items:center;justify-content:flex-end;gap:10px 13px;flex-wrap:wrap;max-width:min(72%,420px);padding:8px 10px;border:1px solid color-mix(in oklch,var(--border) 85%,transparent);border-radius:8px;background:color-mix(in oklch,var(--card) 88%,transparent);backdrop-filter:blur(10px);pointer-events:none}
+.relationship-legend-title{font-size:7px;letter-spacing:1.1px;font-weight:700;color:var(--muted-foreground)}
+.relationship-legend-item{display:inline-flex;align-items:center;gap:5px;font-size:8px;font-weight:600;white-space:nowrap}
+.relationship-legend-swatch{width:17px;height:0;border-top:2px solid currentColor;flex:none}
+.relationship-legend-swatch.pattern-dashed{border-top-style:dashed}
+.relationship-legend-swatch.pattern-long-dash{border-top-style:dashed;border-top-width:3px}
+.relationship-legend-swatch.pattern-dotted{border-top-style:dotted}
+@media(max-width:760px){.relationship-legend{top:auto;bottom:12px;right:12px;max-width:calc(100% - 24px);gap:7px 9px;padding:7px 8px}.relationship-legend-title{display:none}.relationship-legend-item{font-size:7px}.relationship-legend-swatch{width:12px}}

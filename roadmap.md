@@ -29,6 +29,7 @@
 ## Intelligence exploration direction
 
 - [ ] Add first-class relationship types (supports, challenges, extends, cites, and related-to).
+- [x] Add a shared semantic visual language for typed links across 3D, 2D, and radial graphs, and count relationship reclassifications in snapshot comparisons.
 - [x] Add local graph discovery: shared tags, common neighbours, bridge nodes, isolated thoughts, and shortest paths.
 - [ ] Add a sourced AI/AGI/ASI research workspace with explicit evidence and hypothesis labels.
 - [ ] Add a transparent hypothetical scenario builder for intelligence-evolution assumptions.
