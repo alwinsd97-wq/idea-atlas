@@ -4,7 +4,7 @@
 
 - [x] Responsive workspace dashboard and entry management.
 - [x] Local-first persistence with clearly labelled demo content.
-- [x] Interactive 3D atlas with deterministic ID-based node positions.
+- [x] Interactive 3D atlas with deterministic ID-based node positions.\n- [x] Unlimited-depth idea-chain traversal, branch-from-selection creation, and progressive chain exploration.
 - [x] Search, type filters, tags, and route-persisted view state.
 - [x] Portable JSON export and validated restore.
 - [x] Named local snapshots with notes, restore, and deletion (up to 20).
