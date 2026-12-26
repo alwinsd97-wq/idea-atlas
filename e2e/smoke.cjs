@@ -88,7 +88,7 @@ const { chromium } = require('playwright');
     const htmlViewerDownloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Export HTML viewer' }).click();
     const htmlViewerDownload = await htmlViewerDownloadPromise;
-    if (!/^ideaatlas-viewer-\\d{4}-\\d{2}-\\d{2}\\.html$/.test(htmlViewerDownload.suggestedFilename())) throw new Error('Unexpected HTML viewer filename.');
+    if (!/^ideaatlas-viewer-\d{4}-\d{2}-\d{2}\.html$/.test(htmlViewerDownload.suggestedFilename())) throw new Error('Unexpected HTML viewer filename.');
 
     await page.getByRole('textbox', { name: 'Snapshot name' }).fill('Browser test checkpoint');
     await page.getByRole('button', { name: 'Save current snapshot' }).click();

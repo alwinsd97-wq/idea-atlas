@@ -28,7 +28,8 @@ flowchart TD
 | src/features/atlas/layout2d.ts | Deterministic 2D positions and selected-node radial neighbourhood layout |
 | src/features/atlas/layout3d.ts | Deterministic ID-based 3D node positions |
 | src/features/atlas/model.ts | Unbounded breadth-first traversal of all ideas reachable from a selected entry |
-| src/features/atlas/BackupControls.tsx | JSON backup, read-only share-link import/copy, and offline HTML viewer export |\n| src/features/atlas/CommandPalette.tsx | Keyboard-first command palette for workspace actions, graph layouts, discovery insights, and entry search |
+| src/features/atlas/BackupControls.tsx | JSON backup, read-only share-link import/copy, and offline HTML viewer export |
+| src/features/atlas/CommandPalette.tsx | Keyboard-first command palette for workspace actions, graph layouts, discovery insights, and entry search |
 | src/routes | TanStack Start route definitions and application shell |
 
 ## Data model
