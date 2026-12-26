@@ -2,7 +2,10 @@ export type EntryType = 'Idea' | 'Discovery' | 'Project';
 export type EvidenceType = 'source' | 'experiment' | 'counter-argument';
 export type EvidenceReference = { id: string; title: string; url: string; note: string; type: EvidenceType };
 export type Entry = { id: string; title: string; content: string; type: EntryType; tags: string[]; demo: boolean; updated: string; references?: EvidenceReference[] };
-export type Relationship = { source: string; target: string };
+export const RELATIONSHIP_TYPES = ['related-to', 'supports', 'challenges', 'extends', 'cites'] as const;
+export type RelationshipType = typeof RELATIONSHIP_TYPES[number];
+/** Optional on disk for v1 compatibility; parseData normalizes legacy links to related-to. */
+export type Relationship = { source: string; target: string; type?: RelationshipType };
 export type AtlasData = { entries: Entry[]; relationships: Relationship[] };
 export const STORAGE_KEY = 'ideaatlas.v1';
 export const TYPES: EntryType[] = ['Idea', 'Discovery', 'Project'];
@@ -22,12 +25,12 @@ const samples: [string, string, EntryType, string[], string][] = [
  ['12', 'Field notes', 'Project', ['nature', 'knowledge'], 'Collect observations from the world outside the screen. Sketch, describe, and revisit them to uncover unexpected connections.'],
 ];
 export function demoData(): AtlasData {
- return { entries: samples.map(([id,title,type,tags,content]) => ({ id,title,type,tags,content,demo:true,updated:'2026-12-25T09:00:00.000Z',references:[] })), relationships: [['1','4'],['1','6'],['1','5'],['2','3'],['2','8'],['2','9'],['3','7'],['3','10'],['4','8'],['4','11'],['5','11'],['6','9'],['7','12'],['8','10'],['9','12'],['10','1'],['12','1'],['7','2']].map(([source,target])=>({source:source!,target:target!})) };
+ return { entries: samples.map(([id,title,type,tags,content]) => ({ id,title,type,tags,content,demo:true,updated:'2026-12-25T09:00:00.000Z',references:[] })), relationships: [['1','4'],['1','6'],['1','5'],['2','3'],['2','8'],['2','9'],['3','7'],['3','10'],['4','8'],['4','11'],['5','11'],['6','9'],['7','12'],['8','10'],['9','12'],['10','1'],['12','1'],['7','2']].map(([source,target])=>({source:source!,target:target!,type:'related-to' as const})) };
 }
 export function removeEntry(data: AtlasData,id:string): AtlasData { return {entries:data.entries.filter(e=>e.id!==id),relationships:data.relationships.filter(r=>r.source!==id&&r.target!==id)}; }
-export function connect(data: AtlasData, source:string,target:string): AtlasData {
- if(source===target||!data.entries.some(e=>e.id===source)||!data.entries.some(e=>e.id===target)||data.relationships.some(r=>(r.source===source&&r.target===target)||(r.source===target&&r.target===source))) return data;
- return {...data,relationships:[...data.relationships,{source,target}]};
+export function connect(data: AtlasData, source:string,target:string,type:RelationshipType='related-to'): AtlasData {
+ if(source===target||!data.entries.some(e=>e.id===source)||!data.entries.some(e=>e.id===target)||!RELATIONSHIP_TYPES.includes(type)||data.relationships.some(r=>(r.source===source&&r.target===target)||(r.source===target&&r.target===source))) return data;
+ return {...data,relationships:[...data.relationships,{source,target,type}]};
 }
 export function clearDemo(data:AtlasData):AtlasData { const keep = new Set(data.entries.filter(e=>!e.demo).map(e=>e.id)); return {entries:data.entries.filter(e=>keep.has(e.id)),relationships:data.relationships.filter(r=>keep.has(r.source)&&keep.has(r.target))}; }
 export function filterEntries(entries:Entry[],q='',type='',tag=''):Entry[] { return entries.filter(e=>(!type||e.type===type)&&(!tag||e.tags.includes(tag))&&`${e.title} ${e.content} ${e.tags.join(' ')}`.toLowerCase().includes(q.toLowerCase())); }
@@ -126,7 +129,11 @@ export function parseData(raw: string): AtlasData {
    const key = [r.source, r.target].sort().join('\u0000');
    if (!seen.has(key)) {
      seen.add(key);
-     relationships.push({ source: r.source, target: r.target });
+     const relationshipType = r.type === undefined ? 'related-to' : r.type;
+   if (typeof relationshipType !== 'string' || !RELATIONSHIP_TYPES.includes(relationshipType as RelationshipType)) {
+     throw new Error('A connection has an unsupported relationship type.');
+   }
+   relationships.push({ source: r.source, target: r.target, type: relationshipType as RelationshipType });
    }
  }
  return { entries, relationships };

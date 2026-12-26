@@ -21,6 +21,7 @@ flowchart TD
 | --- | --- |
 | src/features/atlas/model.ts | Entry and relationship types, seed data, filtering, graph-neighbour lookup, safe import parsing |
 | src/features/atlas/discovery.ts | Deterministic local-only suggestions for unconnected pairs using shared tags and common neighbours |
+| src/features/atlas/model.ts | Typed relationship semantics; legacy untyped links normalize to related-to during import |
 | src/features/atlas/use-atlas.ts | Loads, validates, and persists the versioned browser workspace |
 | src/features/atlas/AtlasApp.tsx | Dashboard, search, filters, editor, detail panel, settings, and route-aware workspace views |
 | src/features/atlas/Graph.tsx | 3D scene plus accessible SVG rendering for flat 2D and focus-radial layouts |\n| src/features/atlas/layout2d.ts | Deterministic 2D positions and selected-node radial neighbourhood layout |\n| src/features/atlas/layout3d.ts | Deterministic ID-based 3D node positions |\n| src/features/atlas/model.ts | Unbounded breadth-first traversal of all ideas reachable from a selected entry |
