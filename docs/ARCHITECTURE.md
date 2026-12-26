@@ -22,7 +22,12 @@ flowchart TD
 | src/features/atlas/model.ts | Entry and relationship types, seed data, filtering, graph-neighbour lookup, safe import parsing |
 | src/features/atlas/use-atlas.ts | Loads, validates, and persists the versioned browser workspace |
 | src/features/atlas/AtlasApp.tsx | Dashboard, search, filters, editor, detail panel, settings, and route-aware workspace views |
-| src/features/atlas/Graph.tsx | 3D scene plus accessible SVG rendering for flat 2D and focus-radial layouts |\n| src/features/atlas/layout2d.ts | Deterministic 2D positions and selected-node radial neighbourhood layout |\n| src/features/atlas/layout3d.ts | Deterministic ID-based 3D node positions |\n| src/features/atlas/model.ts | Unbounded breadth-first traversal of all ideas reachable from a selected entry |
+| src/features/atlas/Graph.tsx | 3D scene plus accessible SVG rendering for flat 2D and focus-radial layouts |
+| src/features/atlas/relationship-visuals.ts | Shared relationship color, line-pattern, and accessible legend rules |
+| src/features/atlas/snapshot-diff.ts | Snapshot comparison for added, removed, and retyped relationships |
+| src/features/atlas/layout2d.ts | Deterministic 2D positions and selected-node radial neighbourhood layout |
+| src/features/atlas/layout3d.ts | Deterministic ID-based 3D node positions |
+| src/features/atlas/model.ts | Unbounded breadth-first traversal of all ideas reachable from a selected entry |
 | src/features/atlas/BackupControls.tsx | Portable JSON backup export and validated restore |
 | src/routes | TanStack Start route definitions and application shell |
 
@@ -34,6 +39,8 @@ An atlas contains two collections:
 - **Relationships** are undirected links between two different existing entry IDs.
 
 The model rejects malformed records, duplicate IDs, missing relationship endpoints, self-links, and oversized imports. Reversed duplicate relationships are normalized to a single connection.
+
+Relationship kinds remain undirected connections: a type labels the semantic category of a link, not a directional or causal claim. The 3D and SVG graph renderers share a color-and-line-pattern vocabulary and display a compact legend for the types present. Legacy or unsupported kinds use the neutral `related-to` style. Snapshot comparisons count a change to an existing link's type as a reclassification rather than as a new or deleted connection.
 
 ## Persistence and privacy
 
@@ -56,4 +63,6 @@ This is a local-first design, not an encrypted vault. Anyone with access to the 
 ## Quality strategy
 
 Pure domain rules are tested with Vitest. GitHub Actions installs the committed Bun lockfile, runs the test suite, and produces a production build on pushes and pull requests to main.
-\n- The selected graph layout is stored in TanStack route search state, so 3D, 2D, and radial views can be bookmarked and shared.\n- Flat 2D positions are generated from stable entry IDs; radial mode centres the selected entry and separates direct neighbours from the rest of the visible graph.\n
+
+- The selected graph layout is stored in TanStack route search state, so 3D, 2D, and radial views can be bookmarked and shared.
+- Flat 2D positions are generated from stable entry IDs; radial mode centres the selected entry and separates direct neighbours from the rest of the visible graph.

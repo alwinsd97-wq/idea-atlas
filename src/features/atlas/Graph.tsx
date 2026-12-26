@@ -6,6 +6,7 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { TYPE_COLORS, type Entry, type Relationship } from './model';
 import { buildPositionMap3D } from './layout3d';
 import { computeGraphLayout2D, type GraphLayoutMode } from './layout2d';
+import { getRelationshipLegend, getRelationshipVisualStyle } from './relationship-visuals';
 
 type Props = {
   entries: Entry[];
@@ -135,6 +136,7 @@ function Graph2D({ entries, relationships, selected, onSelect, layout }: Props) 
         const end = points.get(relation.target);
         if (!start || !end) return null;
         const connected = selected && (relation.source === selected || relation.target === selected);
+        const visual = getRelationshipVisualStyle(relation);
         return (
           <line
             key={`${relation.source}-${relation.target}-${index}`}
@@ -142,9 +144,10 @@ function Graph2D({ entries, relationships, selected, onSelect, layout }: Props) 
             y1={start.y}
             x2={end.x}
             y2={end.y}
-            stroke={connected ? '#76dccc' : '#536477'}
-            strokeWidth={connected ? 2.2 : 1.15}
-            opacity={selected ? (connected ? 0.9 : 0.09) : 0.3}
+            stroke={visual.color}
+            strokeDasharray={visual.svgDasharray}
+            strokeWidth={connected ? 2.2 : visual.width2D}
+            opacity={selected ? (connected ? 0.94 : 0.09) : 0.72}
           />
         );
       })}
@@ -269,14 +272,18 @@ function Scene({
           const end = points.get(relation.target);
           if (!start || !end) return null;
           const connected = selected && (relation.source === selected || relation.target === selected);
+          const visual = getRelationshipVisualStyle(relation);
           return (
             <Line
               key={`${relation.source}-${relation.target}-${index}`}
               points={[start, end]}
-              color={connected ? '#76dccc' : '#536477'}
+              color={visual.color}
               transparent
-              opacity={selected ? (connected ? 0.82 : 0.045) : 0.22}
-              lineWidth={connected ? 1.25 : 0.65}
+              opacity={selected ? (connected ? 0.92 : 0.045) : 0.58}
+              lineWidth={connected ? 1.5 : visual.width3D}
+              dashed={visual.dashed}
+              dashSize={visual.dashSize}
+              gapSize={visual.gapSize}
             />
           );
         })}
@@ -309,11 +316,34 @@ function Scene({
   );
 }
 
+
+function RelationshipLegend({ entries, relationships }: Pick<Props, 'entries' | 'relationships'>) {
+  const visibleIds = new Set(entries.map((entry) => entry.id));
+  const visibleRelationships = relationships.filter(
+    (relationship) => visibleIds.has(relationship.source) && visibleIds.has(relationship.target),
+  );
+  const styles = getRelationshipLegend(visibleRelationships);
+  if (styles.length === 0) return null;
+
+  return (
+    <div className="relationship-legend" role="group" aria-label="Relationship type legend">
+      <span className="relationship-legend-title">LINK TYPES</span>
+      {styles.map((style) => (
+        <span className="relationship-legend-item" key={style.type} style={{ color: style.color }}>
+          <span className={`relationship-legend-swatch pattern-${style.pattern}`} aria-hidden="true" />
+          <span>{style.label}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export default function Graph(props: Props) {
   if (props.layout !== '3d') {
     return (
       <div className="graph-canvas graph-canvas-2d" data-testid="knowledge-graph">
         <Graph2D {...props} />
+        <RelationshipLegend entries={props.entries} relationships={props.relationships} />
       </div>
     );
   }
@@ -328,6 +358,7 @@ export default function Graph(props: Props) {
       >
         <Scene {...props} />
       </Canvas>
+      <RelationshipLegend entries={props.entries} relationships={props.relationships} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Clock3, RotateCcw, Save, Trash2 } from 'lucide-react';
 import type { AtlasData } from './model';
 import { parseData } from './model';
+import { compareAtlasSnapshots } from './snapshot-diff';
 
 const STORAGE_KEY = 'ideaatlas.snapshots.v1';
 type Snapshot = { id: string; name: string; createdAt: string; note: string; data: AtlasData };
@@ -24,23 +25,6 @@ function readSnapshots(): Snapshot[] {
   }
 }
 
-function compareSnapshots(older: AtlasData, newer: AtlasData) {
-  const oldEntries = new Map(older.entries.map((entry) => [entry.id, entry]));
-  const newEntries = new Map(newer.entries.map((entry) => [entry.id, entry]));
-  const addedEntries = [...newEntries.keys()].filter((id) => !oldEntries.has(id)).length;
-  const removedEntries = [...oldEntries.keys()].filter((id) => !newEntries.has(id)).length;
-  const modifiedEntries = [...newEntries.keys()].filter((id) => oldEntries.has(id) &&
-    JSON.stringify(oldEntries.get(id)) !== JSON.stringify(newEntries.get(id))).length;
-  const edgeKey = (source: string, target: string) => [source, target].sort().join('::');
-  const oldEdges = new Set(older.relationships.map((edge) => edgeKey(edge.source, edge.target)));
-  const newEdges = new Set(newer.relationships.map((edge) => edgeKey(edge.source, edge.target)));
-  return {
-    addedEntries, removedEntries, modifiedEntries,
-    addedEdges: [...newEdges].filter((edge) => !oldEdges.has(edge)).length,
-    removedEdges: [...oldEdges].filter((edge) => !newEdges.has(edge)).length,
-  };
-}
-
 export default function SnapshotControls({ data, onRestore }: { data: AtlasData; onRestore: (data: AtlasData) => void }) {
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const [name, setName] = useState('');
@@ -53,7 +37,7 @@ export default function SnapshotControls({ data, onRestore }: { data: AtlasData;
 
   const older = snapshots.find((snapshot) => snapshot.id === olderId);
   const newer = snapshots.find((snapshot) => snapshot.id === newerId);
-  const diff = useMemo(() => older && newer ? compareSnapshots(older.data, newer.data) : null, [older, newer]);
+  const diff = useMemo(() => older && newer ? compareAtlasSnapshots(older.data, newer.data) : null, [older, newer]);
 
   function persist(next: Snapshot[]) {
     try {
@@ -115,7 +99,7 @@ export default function SnapshotControls({ data, onRestore }: { data: AtlasData;
         <h4>Compare snapshots</h4>
         <label className="snapshot-field">Earlier checkpoint<select aria-label="Earlier checkpoint" value={olderId} onChange={(event) => setOlderId(event.target.value)}><option value="">Choose a snapshot</option>{snapshots.map((snapshot) => <option key={snapshot.id} value={snapshot.id}>{snapshot.name}</option>)}</select></label>
         <label className="snapshot-field">Later checkpoint<select aria-label="Later checkpoint" value={newerId} onChange={(event) => setNewerId(event.target.value)}><option value="">Choose a snapshot</option>{snapshots.map((snapshot) => <option key={snapshot.id} value={snapshot.id}>{snapshot.name}</option>)}</select></label>
-        {diff && <div className="snapshot-diff" role="status"><b>Changes between checkpoints</b><span>Entries: +{diff.addedEntries} added · −{diff.removedEntries} removed · {diff.modifiedEntries} modified</span><span>Connections: +{diff.addedEdges} added · −{diff.removedEdges} removed</span></div>}
+        {diff && <div className="snapshot-diff" role="status"><b>Changes between checkpoints</b><span>Entries: +{diff.addedEntries} added · −{diff.removedEntries} removed · {diff.modifiedEntries} modified</span><span>Connections: +{diff.addedEdges} added · −{diff.removedEdges} removed · {diff.modifiedEdges} retyped</span></div>}
         {olderId && newerId && olderId === newerId && <p className="muted small">Choose two different checkpoints to compare.</p>}
       </div>}
       {snapshots.length > 0 ? <div className="snapshot-list">{snapshots.map((snapshot) => (
