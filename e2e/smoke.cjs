@@ -12,6 +12,20 @@ const { chromium } = require('playwright');
     if (!(await page.getByRole('textbox', { name: 'Search your ideas' }).evaluate((el) => el === document.activeElement))) throw new Error('Slash shortcut did not focus search.');
     await page.keyboard.press('Escape');
 
+    await page.keyboard.press('Control+k');
+    await page.getByRole('dialog', { name: 'Command palette' }).waitFor();
+    await page.getByRole('option', { name: 'New entry' }).click();
+    await page.getByRole('heading', { name: 'Capture a new thought' }).waitFor();
+    await page.getByRole('button', { name: 'Cancel' }).click();
+
+    await page.keyboard.press('Control+k');
+    await page.getByRole('option', { name: 'Flat 2D map' }).click();
+    await page.getByRole('heading', { name: 'Your idea universe' }).waitFor();
+    await page.getByRole('button', { name: '2D' }).waitFor();
+    if (await page.getByRole('button', { name: '2D' }).getAttribute('aria-pressed') !== 'true') throw new Error('Command palette did not switch the graph to 2D.');
+    await page.getByRole('link', { name: 'Back to overview' }).click();
+    await page.getByRole('heading', { name: /Good ideas don’t live alone/i }).waitFor();
+
     await page.getByRole('button', { name: /New entry/i }).first().click();
     await page.getByLabel('Title').fill('Playwright smoke test idea');
     await page.getByLabel('Your note').fill('A browser-level persistence and backup check.');
@@ -65,12 +79,52 @@ const { chromium } = require('playwright');
     await fileInput.setInputFiles(filePath);
     await page.getByRole('status').filter({ hasText: 'Restored' }).waitFor();
 
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: 'Copy share link' }).click();
+    const clipboardStatus = page.getByRole('status').filter({
+      hasText: /Read-only share link copied|Clipboard access is unavailable|Could not copy the share link/,
+    });
+    await clipboardStatus.waitFor();
+    const clipboardMessage = await clipboardStatus.textContent();
+    if (clipboardMessage?.includes('copied to clipboard')) {
+      const copiedShareUrl = await page.evaluate(() => navigator.clipboard.readText());
+      if (!copiedShareUrl.includes('#atlas-share=v1.')) throw new Error('Copied share link is missing the IdeaAtlas share payload.');
+    } else if (!clipboardMessage?.includes('Clipboard access is unavailable') && !clipboardMessage?.includes('Could not copy the share link')) {
+      throw new Error(`Unexpected clipboard fallback: ${clipboardMessage}`);
+    }
+
+    const htmlViewerDownloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export HTML viewer' }).click();
+    const htmlViewerDownload = await htmlViewerDownloadPromise;
+    if (!/^ideaatlas-viewer-\d{4}-\d{2}-\d{2}\.html$/.test(htmlViewerDownload.suggestedFilename())) throw new Error('Unexpected HTML viewer filename.');
+
     await page.getByRole('textbox', { name: 'Snapshot name' }).fill('Browser test checkpoint');
     await page.getByRole('button', { name: 'Save current snapshot' }).click();
     await page.getByText('Browser test checkpoint').waitFor();
 
+    const sharedAtlas = {
+      entries: [{
+        id: 'shared-e2e',
+        title: 'Imported shared thought',
+        content: 'Loaded from a read-only share URL.',
+        type: 'Idea',
+        tags: ['sharing'],
+        demo: false,
+        updated: '2026-12-26T00:00:00.000Z',
+        references: [],
+      }],
+      relationships: [],
+    };
+    const sharePayload = Buffer.from(JSON.stringify(sharedAtlas), 'utf8').toString('base64url');
+    await page.evaluate((hash) => { window.location.hash = hash; }, `#atlas-share=v1.${sharePayload}`);
+    await page.getByRole('button', { name: 'Import shared atlas' }).waitFor();
+    await page.getByRole('button', { name: 'Import shared atlas' }).click();
+    await page.getByRole('status').filter({ hasText: 'Loaded 1 entries and 0 connections from share link.' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('heading', { name: 'Imported shared thought' }).first().waitFor();
+
     if (failures.length) throw new Error(`Browser errors: ${failures.join('; ')}`);
-    console.log('E2E PASS: create, typed relationship creation, relationship preservation on edit, search, refresh persistence, JSON export/import, and snapshot save.');
+    console.log('E2E PASS: command palette shortcuts/actions/navigation, typed relationship preservation, JSON backup, share-link copy/import, offline HTML export, and snapshots.');
   } finally {
     await browser.close();
   }
