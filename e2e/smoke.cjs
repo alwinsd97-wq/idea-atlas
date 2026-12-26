@@ -23,6 +23,16 @@ const { chromium } = require('playwright');
     await page.getByRole('button', { name: 'Save entry' }).click();
     await page.getByRole('heading', { name: 'Playwright smoke test idea' }).first().waitFor();
     await page.locator('.detail-evidence').getByText('Playwright evidence source').waitFor();
+
+    await page.getByRole('button', { name: 'Branch this idea' }).click();
+    await page.getByRole('heading', { name: 'Create a new branch' }).waitFor();
+    await page.getByLabel('Title').fill('Playwright child branch');
+    await page.getByLabel('Your note').fill('A second thought connected to the first one.');
+    await page.getByRole('button', { name: 'Save entry' }).click();
+    await page.getByRole('heading', { name: 'Playwright child branch' }).first().waitFor();
+    await page.locator('.detail-panel .connected-entry').filter({ hasText: 'Playwright smoke test idea' }).first().waitFor();
+    await page.locator('.chain-explorer').getByText('Playwright smoke test idea').waitFor();
+
     await page.keyboard.press('Escape');
     await page.locator('.detail-panel').waitFor({ state: 'detached' });
 
