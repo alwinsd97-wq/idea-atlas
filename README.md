@@ -21,13 +21,19 @@ IdeaAtlas is a local-first knowledge mapping application. It gives ideas, discov
 
 ![IdeaAtlas Observatory with twelve labelled demo entries, local evidence lenses and field report](docs/screenshots/observatory.webp)
 
+<details><summary>Live WebGL field with orbit controls</summary>
+
+![IdeaAtlas live 3D WebGL constellation, rendered from the same sample data](docs/screenshots/webgl.webp)
+
+</details>
+
 ## Why IdeaAtlas?
 
 Notes are easy to collect and hard to connect. IdeaAtlas treats a personal knowledge base as a network instead of a pile of documents. Capture a thought, link it to related entries, and explore the paths between them.
 
 ## Features
 
-- **Observatory:** explore a lightweight, keyboard-navigable constellation field with evidence and unconnected-entry lenses. The field report counts recorded links and attached references; references are not verified claims.
+- **Observatory:** explore a lightweight, keyboard-navigable constellation field with evidence and unconnected-entry lenses, or opt into a live WebGL hero with orbit and reset controls. The field report counts recorded links and attached references; references are not verified claims.
 - **Capture and organise:** create, edit, and delete ideas, discoveries, and projects.
 - **Connect thoughts:** create typed, undirected relationships (supports, challenges, extends, cites, related-to) and move between connected entries.
 - **Grow idea chains:** branch from any selected idea, keep branching from new ideas without a fixed depth cap, and explore every reachable connection in incrementally loaded layers.

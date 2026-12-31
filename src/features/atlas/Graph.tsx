@@ -16,6 +16,8 @@ type Props = {
   paused: boolean;
   reset: number;
   compact?: boolean;
+  /** Render on demand when motion is paused in the lightweight hero. */
+  demand?: boolean;
   layout: GraphLayoutMode;
 };
 
@@ -234,7 +236,7 @@ function Scene({
   const lastSelected = useRef<string | null>(null);
   const destination = useRef<Vector3 | null>(null);
 
-  useFrame(({ camera, gl }, delta) => {
+  useFrame(({ camera, gl, invalidate }, delta) => {
     gl.domElement.parentElement?.setAttribute('data-scene-ready', 'true');
     if (group.current && !paused && !selected) {
       group.current.rotation.y += Math.min(delta, 0.05) * 0.025;
@@ -259,6 +261,7 @@ function Scene({
       camera.position.lerp(destination.current, 1 - Math.exp(-delta * 4));
       if (camera.position.distanceTo(destination.current) < 0.02) destination.current = null;
       controls.current?.update();
+      if (destination.current) invalidate();
     }
   });
 
@@ -351,6 +354,7 @@ export default function Graph(props: Props) {
   return (
     <div className="graph-canvas" data-testid="knowledge-graph">
       <Canvas
+        frameloop={props.demand && props.paused ? 'demand' : 'always'}
         dpr={[1, 1.5]}
         camera={{ position: [0, 0, props.compact ? 14 : 16], fov: 43, near: 0.1, far: 100 }}
         gl={{ antialias: true, alpha: true }}

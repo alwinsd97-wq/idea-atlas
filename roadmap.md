@@ -2,7 +2,7 @@
 
 ## Foundation and confidence — implemented on the feature branch
 
-- [x] Responsive map-first Observatory, evidence and unconnected-entry lenses, real tag constellations, and entry management.
+- [x] Responsive map-first Observatory, evidence and unconnected-entry lenses, real tag constellations, optional WebGL hero, and entry management.
 - [x] Local-first persistence with clearly labelled demo content.
 - [x] Interactive 3D atlas with deterministic ID-based node positions.
 - [x] Unlimited-depth idea-chain traversal, branch-from-selection creation, and progressive chain exploration.

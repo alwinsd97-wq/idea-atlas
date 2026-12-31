@@ -59,7 +59,7 @@ This is a local-first design, not an encrypted vault. Anyone with access to the 
 
 - The immersive graph is rendered with Three.js through React Three Fiber and Drei; flat and radial layouts use accessible SVG without WebGL.
 - Node positions are generated deterministically from entry order, so the same collection produces a stable layout.
-- The overview uses a bounded SVG Observatory preview (up to 36 entries); Three.js loads only when opening the full atlas. Lens choices are ephemeral; bookmarkable workspace search and filters apply first. The chart is schematic, not an inference about idea truth.
+- The overview uses a bounded SVG Observatory preview (up to 36 entries); Three.js loads only when opting into the live WebGL hero or opening the full atlas. The paused hero renders on demand, and orbit pauses off-screen or with reduced-motion preference. Lens choices are ephemeral; bookmarkable workspace search and filters apply first. The chart is schematic, not an inference about idea truth.
 - System typography avoids external font requests.
 - The production output is a client-only SPA shell. `src/client.tsx` mounts the client tree rather than hydrating the masked shell metadata, which previously produced a recoverable React mismatch. Dev mode retains normal hydration. The static preview server serves the same built files and supports route fallback.
 - Device pixel ratio is capped to reduce GPU cost on integrated graphics.

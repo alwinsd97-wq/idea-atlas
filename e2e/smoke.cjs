@@ -18,6 +18,19 @@ const { chromium } = require('playwright');
     await page.keyboard.press('Escape');
     await page.locator('.detail-panel').waitFor({ state: 'detached' });
     if (await page.locator('canvas').count() !== 0) throw new Error('Overview must not mount WebGL.');
+    await page.getByRole('button', { name: 'Live 3D' }).click();
+    await page.getByRole('group', { name: 'Hero rendering mode' }).getByRole('button', { name: 'Live 3D' }).waitFor();
+    await page.locator('.obs-live-viewport canvas, .obs-live-viewport .graph-fallback, .obs-live-error').first().waitFor();
+    if (await page.locator('.obs-live-viewport canvas').count()) {
+      await page.locator('.obs-live-viewport [data-scene-ready="true"]').first().waitFor();
+      await page.getByRole('button', { name: 'Play hero orbit' }).click();
+      await page.getByRole('button', { name: 'Pause hero orbit' }).click();
+      await page.getByRole('button', { name: 'Reset hero camera' }).click();
+    }
+    await page.getByRole('button', { name: 'Chart', exact: true }).click();
+    await page.getByRole('group', { name: 'Interactive constellation preview' }).waitFor();
+    await page.locator('.obs-live-viewport').waitFor({ state: 'detached' });
+
 
     await page.keyboard.press('/');
     if (!(await page.getByRole('textbox', { name: 'Search your ideas' }).evaluate((el) => el === document.activeElement))) throw new Error('Slash shortcut did not focus search.');
