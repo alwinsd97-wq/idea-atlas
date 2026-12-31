@@ -1,8 +1,8 @@
 # IdeaAtlas
 
 <p align="center">
-  <strong>A visual workspace for connected thinking.</strong><br />
-  Capture ideas. Connect discoveries. Explore your knowledge as a living 3D atlas.
+  <strong>An observatory for connected thinking.</strong><br />
+  Capture ideas, trace their evidence, and explore the map they form.
 </p>
 
 <p align="center">
@@ -17,14 +17,20 @@ IdeaAtlas is a local-first knowledge mapping application. It gives ideas, discov
 
 **No sign-up. No API keys. No cloud account.** Your workspace stays in the current browser profile.
 
+[Open IdeaAtlas](https://alwinsd97-wq.github.io/idea-atlas/) · [Run locally](#run-locally)
+
+![IdeaAtlas Observatory with twelve labelled demo entries, local evidence lenses and field report](docs/screenshots/observatory.webp)
+
 ## Why IdeaAtlas?
 
 Notes are easy to collect and hard to connect. IdeaAtlas treats a personal knowledge base as a network instead of a pile of documents. Capture a thought, link it to related entries, and explore the paths between them.
 
 ## Features
 
+- **Observatory:** explore a lightweight, keyboard-navigable constellation field with evidence and unconnected-entry lenses. The field report counts recorded links and attached references; references are not verified claims.
 - **Capture and organise:** create, edit, and delete ideas, discoveries, and projects.
-- **Connect thoughts:** create undirected relationships and move between connected entries.\n- **Grow idea chains:** branch from any selected idea, keep branching from new ideas without a fixed depth cap, and explore every reachable connection in incrementally loaded layers.
+- **Connect thoughts:** create typed, undirected relationships (supports, challenges, extends, cites, related-to) and move between connected entries.
+- **Grow idea chains:** branch from any selected idea, keep branching from new ideas without a fixed depth cap, and explore every reachable connection in incrementally loaded layers.
 - **Explore in 3D, 2D, or radial:** orbit the immersive universe, use a lightweight SVG map, or centre a selected idea and its direct neighbours. Layout choice is bookmarkable.
 - **Find anything:** search titles, notes, and tags; combine type and tag filters.
 - **Keep context:** search and filter state is represented in route query parameters.
@@ -32,7 +38,8 @@ Notes are easy to collect and hard to connect. IdeaAtlas treats a personal knowl
 - **Portable data:** export a JSON backup and restore it after validation.
 - **Atlas snapshots:** save up to 20 named local checkpoints with notes, restore earlier states, delete old snapshots, and compare entry/connection changes.
 - **Evidence trails:** attach validated HTTP(S) sources, experiments, and counter-arguments to individual ideas.
-- **Responsive workspace:** use the dashboard and entry library on desktop or mobile.
+- **Discover locally:** inspect bridge ideas, get explainable suggestions, and calculate paths between entries without sending data to an AI API.
+- **Responsive workspace:** use the observatory and entry library on desktop or mobile.
 - **Accessible alternatives:** navigate entries from a regular list instead of relying only on 3D node selection.
 
 ## Technology

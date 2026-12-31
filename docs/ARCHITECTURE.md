@@ -22,6 +22,8 @@ flowchart TD
 | src/features/atlas/model.ts | Entry and relationship types, seed data, filtering, graph-neighbour lookup, safe import parsing |
 | src/features/atlas/use-atlas.ts | Loads, validates, and persists the versioned browser workspace |
 | src/features/atlas/AtlasApp.tsx | Dashboard, search, filters, editor, detail panel, settings, and route-aware workspace views |
+| src/features/atlas/observatory.ts | Pure evidence coverage, degree, tag frequencies, bounded deterministic preview layout |
+| src/features/atlas/Observatory.tsx | Map-first overview, local lens controls and accessible SVG selection |
 | src/features/atlas/Graph.tsx | 3D scene plus accessible SVG rendering for flat 2D and focus-radial layouts |
 | src/features/atlas/relationship-visuals.ts | Shared relationship color, line-pattern, and accessible legend rules |
 | src/features/atlas/snapshot-diff.ts | Snapshot comparison for added, removed, and retyped relationships |
@@ -57,7 +59,8 @@ This is a local-first design, not an encrypted vault. Anyone with access to the 
 
 - The immersive graph is rendered with Three.js through React Three Fiber and Drei; flat and radial layouts use accessible SVG without WebGL.
 - Node positions are generated deterministically from entry order, so the same collection produces a stable layout.
-- The graph is lazy-loaded so the dashboard can render its surrounding interface while the 3D scene loads.
+- The overview uses a bounded SVG Observatory preview (up to 36 entries); Three.js loads only when opening the full atlas. Lens choices are ephemeral; bookmarkable workspace search and filters apply first. The chart is schematic, not an inference about idea truth.
+- System typography avoids external font requests.
 - Device pixel ratio is capped to reduce GPU cost on integrated graphics.
 - Reduced-motion preferences start the graph paused; users can also pause animation and reset the camera.
 

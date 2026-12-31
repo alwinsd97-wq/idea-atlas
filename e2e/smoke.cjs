@@ -8,6 +8,17 @@ const { chromium } = require('playwright');
   try {
     await page.goto(process.env.E2E_BASE_URL || 'http://127.0.0.1:4173/idea-atlas/', { waitUntil: 'networkidle' });
     await page.getByRole('heading', { name: /Good ideas don’t live alone/i }).waitFor();
+    await page.getByRole('group', { name: 'Interactive constellation preview' }).waitFor();
+    await page.getByRole('button', { name: 'With evidence' }).click();
+    await page.getByText('No visible entries have references yet.').waitFor();
+    await page.getByRole('button', { name: 'All signals' }).click();
+    await page.getByRole('button', { name: 'Inspect The art of noticing' }).focus();
+    await page.keyboard.press('Enter');
+    await page.locator('.detail-panel').getByRole('heading', { name: 'The art of noticing' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('.detail-panel').waitFor({ state: 'detached' });
+    if (await page.locator('canvas').count() !== 0) throw new Error('Overview must not mount WebGL.');
+
     await page.keyboard.press('/');
     if (!(await page.getByRole('textbox', { name: 'Search your ideas' }).evaluate((el) => el === document.activeElement))) throw new Error('Slash shortcut did not focus search.');
     await page.keyboard.press('Escape');
