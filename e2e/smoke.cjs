@@ -7,19 +7,20 @@ const { chromium } = require('playwright');
   page.on('pageerror', (error) => failures.push(error.message));
   try {
     await page.goto(process.env.E2E_BASE_URL || 'http://127.0.0.1:4173/idea-atlas/', { waitUntil: 'networkidle' });
-    await page.getByRole('heading', { name: /Good ideas don’t live alone/i }).waitFor();
-    await page.getByRole('group', { name: 'Interactive constellation preview' }).waitFor();
-    await page.getByRole('button', { name: 'With evidence' }).click();
-    await page.getByText('No visible entries have references yet.').waitFor();
-    await page.getByRole('button', { name: 'All signals' }).click();
+    await page.getByRole('heading', { name: /Knowledge overview/i }).waitFor();
+    await page.getByRole('group', { name: 'Interactive knowledge map preview' }).waitFor();
+    await page.getByRole('button', { name: /Add your first entry/ }).waitFor();
+    await page.getByRole('button', { name: 'With references' }).click();
+    await page.getByText('No matching entries have references.').waitFor();
+    await page.getByRole('group', { name: 'Map lens' }).getByRole('button', { name: 'All entries' }).click();
     await page.getByRole('button', { name: 'Inspect The art of noticing' }).focus();
     await page.keyboard.press('Enter');
     await page.locator('.detail-panel').getByRole('heading', { name: 'The art of noticing' }).waitFor();
     await page.keyboard.press('Escape');
     await page.locator('.detail-panel').waitFor({ state: 'detached' });
     if (await page.locator('canvas').count() !== 0) throw new Error('Overview must not mount WebGL.');
-    await page.getByRole('button', { name: 'Live 3D' }).click();
-    await page.getByRole('group', { name: 'Hero rendering mode' }).getByRole('button', { name: 'Live 3D' }).waitFor();
+    await page.getByRole('button', { name: '3D view' }).click();
+    await page.getByRole('group', { name: 'Graph view' }).getByRole('button', { name: '3D view' }).waitFor();
     await page.locator('.obs-live-viewport canvas, .obs-live-viewport .graph-fallback, .obs-live-error').first().waitFor();
     if (await page.locator('.obs-live-viewport canvas').count()) {
       await page.locator('.obs-live-viewport [data-scene-ready="true"]').first().waitFor();
@@ -27,8 +28,8 @@ const { chromium } = require('playwright');
       await page.getByRole('button', { name: 'Pause hero orbit' }).click();
       await page.getByRole('button', { name: 'Reset hero camera' }).click();
     }
-    await page.getByRole('button', { name: 'Chart', exact: true }).click();
-    await page.getByRole('group', { name: 'Interactive constellation preview' }).waitFor();
+    await page.getByRole('button', { name: '2D map', exact: true }).click();
+    await page.getByRole('group', { name: 'Interactive knowledge map preview' }).waitFor();
     await page.locator('.obs-live-viewport').waitFor({ state: 'detached' });
 
 
@@ -39,16 +40,16 @@ const { chromium } = require('playwright');
     await page.keyboard.press('Control+k');
     await page.getByRole('dialog', { name: 'Command palette' }).waitFor();
     await page.getByRole('option', { name: 'New entry' }).click();
-    await page.getByRole('heading', { name: 'Capture a new thought' }).waitFor();
+    await page.getByRole('heading', { name: 'New entry' }).waitFor();
     await page.getByRole('button', { name: 'Cancel' }).click();
 
     await page.keyboard.press('Control+k');
     await page.getByRole('option', { name: 'Flat 2D map' }).click();
-    await page.getByRole('heading', { name: 'Your idea universe' }).waitFor();
+    await page.getByRole('heading', { name: 'Knowledge map' }).waitFor();
     await page.getByRole('button', { name: '2D' }).waitFor();
     if (await page.getByRole('button', { name: '2D' }).getAttribute('aria-pressed') !== 'true') throw new Error('Command palette did not switch the graph to 2D.');
     await page.getByRole('link', { name: 'Back to overview' }).click();
-    await page.getByRole('heading', { name: /Good ideas don’t live alone/i }).waitFor();
+    await page.getByRole('heading', { name: /Knowledge overview/i }).waitFor();
 
     await page.getByRole('button', { name: /New entry/i }).first().click();
     await page.getByLabel('Title').fill('Playwright smoke test idea');
@@ -61,6 +62,7 @@ const { chromium } = require('playwright');
     await page.getByRole('button', { name: 'Save entry' }).click();
     await page.getByRole('heading', { name: 'Playwright smoke test idea' }).first().waitFor();
     await page.locator('.detail-evidence').getByText('Playwright evidence source').waitFor();
+    await page.locator('.obs-next').getByText('Playwright smoke test idea').waitFor();
 
     await page.getByRole('button', { name: 'Branch this idea' }).click();
     await page.getByRole('heading', { name: 'Create a new branch' }).waitFor();
@@ -148,6 +150,20 @@ const { chromium } = require('playwright');
     await page.getByRole('heading', { name: 'Imported shared thought' }).first().waitFor();
 
     if (failures.length) throw new Error(`Browser errors: ${failures.join('; ')}`);
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    mobile.on('pageerror', (error) => failures.push(error.message));
+    await mobile.goto(process.env.E2E_BASE_URL || 'http://127.0.0.1:4173/idea-atlas/', { waitUntil: 'networkidle' });
+    await mobile.getByRole('heading', {name:'Knowledge overview',level:1}).waitFor();
+    await mobile.getByRole('button', {name:'Open menu'}).click();
+    await mobile.locator('#workspace-sidebar nav').getByRole('link',{name:'All entries'}).click();
+    await mobile.getByRole('heading',{name:'All entries',level:1}).waitFor();
+    if (await mobile.getByRole('button',{name:'Open menu'}).getAttribute('aria-expanded') !== 'false') throw new Error('Mobile navigation did not close after selecting a page.');
+    await mobile.getByRole('button',{name:'Open menu'}).click();
+    await mobile.getByRole('button',{name:'Close navigation menu'}).click();
+    await mobile.locator('.mobile-menu-backdrop').waitFor({state:'detached'});
+    if (await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth)) throw new Error('Mobile view overflows the viewport.');
+    await mobile.close();
+    if(failures.length) throw new Error(failures.join('\n'));
     console.log('E2E PASS: command palette shortcuts/actions/navigation, typed relationship preservation, JSON backup, share-link copy/import, offline HTML export, and snapshots.');
   } finally {
     await browser.close();

@@ -66,3 +66,15 @@ export function mapObservatoryEntries(entries: readonly Entry[]) {
   }
   return result;
 }
+
+/** Suggest a concrete gap in personal work; demo entries are never presented as tasks. */
+export function getReviewSuggestion(
+  entries: readonly Entry[],
+  degree: ReadonlyMap<string, number>,
+) {
+  const personal = entries.filter((entry) => !entry.demo);
+  const unlinked = personal.find((entry) => (degree.get(entry.id) ?? 0) === 0);
+  if (unlinked) return { entry: unlinked, reason: "unlinked" as const };
+  const unreferenced = personal.find((entry) => !entry.references?.length);
+  return unreferenced ? { entry: unreferenced, reason: "unreferenced" as const } : null;
+}

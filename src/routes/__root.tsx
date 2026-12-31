@@ -74,15 +74,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IdeaAtlas — A visual workspace for connected thinking" },
+      { title: "IdeaAtlas — Knowledge workspace" },
       {
         name: "description",
         content:
           "Capture ideas, connect discoveries, and explore your knowledge in an interactive 3D atlas. Private, local-first, and free to use.",
       },
       { name: "author", content: "IdeaAtlas contributors" },
-      { name: "theme-color", content: "#090d17" },
-      { property: "og:title", content: "IdeaAtlas — A visual workspace for connected thinking" },
+      { name: "theme-color", content: "#171b19" },
+      { property: "og:title", content: "IdeaAtlas — Knowledge workspace" },
       {
         property: "og:description",
         content:

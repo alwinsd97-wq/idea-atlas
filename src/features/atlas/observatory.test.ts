@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getObservatoryStats,
+  getReviewSuggestion,
   mapObservatoryEntries,
   pickObservatoryEntries,
   PREVIEW_LIMIT,
@@ -104,5 +105,35 @@ describe("Observatory", () => {
       total: 0,
     });
     expect(mapObservatoryEntries([]).size).toBe(0);
+  });
+  it("never mistakes sample data for a personal review task", () => {
+    const data = demoData();
+    expect(getReviewSuggestion(data.entries, getObservatoryStats(data).degree)).toBeNull();
+    const personal: AtlasData["entries"][number] = {
+      ...data.entries[0]!,
+      id: "personal",
+      demo: false,
+      references: [],
+    };
+    data.entries.push(personal);
+    expect(getReviewSuggestion(data.entries, getObservatoryStats(data).degree)).toEqual({
+      entry: personal,
+      reason: "unlinked",
+    });
+    data.relationships.push({ source: "personal", target: data.entries[0]!.id });
+    expect(getReviewSuggestion(data.entries, getObservatoryStats(data).degree)).toEqual({
+      entry: personal,
+      reason: "unreferenced",
+    });
+    personal.references = [
+      {
+        id: "ref",
+        title: "Reference",
+        url: "https://example.com",
+        note: "",
+        type: "source" as const,
+      },
+    ];
+    expect(getReviewSuggestion(data.entries, getObservatoryStats(data).degree)).toBeNull();
   });
 });

@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import AtlasApp from '@/features/atlas/AtlasApp';
 import type { GraphLayoutMode } from '@/features/atlas/layout2d';
-export const Route=createFileRoute('/')({ssr:false,validateSearch:z.object({q:z.string().optional(),type:z.string().optional(),tag:z.string().optional(),view:z.string().optional(),layout:z.enum(['3d','2d','radial']).optional()}),head:()=>({meta:[{title:'IdeaAtlas — A universe of your own making'},{name:'description',content:'Capture your ideas, connect your thinking, and explore your personal knowledge universe.'},{property:'og:title',content:'IdeaAtlas — Your knowledge, connected'},{property:'og:description',content:'A personal space for ideas, discoveries, and unexpected connections.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:Home});
+export const Route=createFileRoute('/')({ssr:false,validateSearch:z.object({q:z.string().optional(),type:z.string().optional(),tag:z.string().optional(),view:z.string().optional(),layout:z.enum(['3d','2d','radial']).optional()}),head:()=>({meta:[{title:'IdeaAtlas — Knowledge overview'},{name:'description',content:'Capture entries, connect related ideas and attach references in a private knowledge workspace.'},{property:'og:title',content:'IdeaAtlas — Knowledge overview'},{property:'og:description',content:'A private workspace for entries, relationships and references.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:Home});
 function Home(){
  const search=Route.useSearch();
  const navigate=Route.useNavigate();

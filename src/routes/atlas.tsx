@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 import AtlasApp from '@/features/atlas/AtlasApp';
 import type { GraphLayoutMode } from '@/features/atlas/layout2d';
-export const Route=createFileRoute('/atlas')({ssr:false,validateSearch:z.object({q:z.string().optional(),type:z.string().optional(),tag:z.string().optional(),view:z.string().optional(),layout:z.enum(['3d','2d','radial']).optional()}),head:()=>({meta:[{title:'My atlas — IdeaAtlas'},{name:'description',content:'Explore your ideas and their connections in an interactive 3D knowledge atlas.'},{property:'og:title',content:'Explore your IdeaAtlas'},{property:'og:description',content:'An explorable universe of connected ideas.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:Atlas});
+export const Route=createFileRoute('/atlas')({ssr:false,validateSearch:z.object({q:z.string().optional(),type:z.string().optional(),tag:z.string().optional(),view:z.string().optional(),layout:z.enum(['3d','2d','radial']).optional()}),head:()=>({meta:[{title:'Knowledge map — IdeaAtlas'},{name:'description',content:'Explore entries and relationships in 2D, radial or 3D views.'},{property:'og:title',content:'IdeaAtlas knowledge map'},{property:'og:description',content:'A graph of the entries and relationships saved in your workspace.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:Atlas});
 function Atlas(){
  const search=Route.useSearch();
  const navigate=Route.useNavigate();

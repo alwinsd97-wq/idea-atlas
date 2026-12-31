@@ -10,7 +10,6 @@ import {
 } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowDownRight,
   ArrowRight,
   BookOpen,
   Compass,
@@ -18,7 +17,6 @@ import {
   FileText,
   GitBranch,
   Plus,
-  Radar,
   Orbit,
   Pause,
   Play,
@@ -30,6 +28,7 @@ import { findBridgeNodes } from "./discovery";
 import { getRelationshipLegend, getRelationshipVisualStyle } from "./relationship-visuals";
 import {
   getObservatoryStats,
+  getReviewSuggestion,
   mapObservatoryEntries,
   pickObservatoryEntries,
   type ObservatoryLens,
@@ -51,8 +50,8 @@ class HeroGraphBoundary extends Component<
 }
 
 const lenses = [
-  { id: "all", name: "All signals" },
-  { id: "evidence", name: "With evidence" },
+  { id: "all", name: "All entries" },
+  { id: "evidence", name: "With references" },
   { id: "unlinked", name: "Unconnected" },
 ] as const;
 const shortTitle = (title: string) => (title.length > 24 ? title.slice(0, 22) + "…" : title);
@@ -109,18 +108,17 @@ export default function Observatory({
   const focus = active ?? shown.entries[0];
   const bridges = useMemo(() => findBridgeNodes(data, 3), [data]);
   const demoCount = data.entries.filter((e) => e.demo).length;
-  const next =
-    stats.unlinked[0] ?? data.entries.find((e) => !e.references?.length) ?? data.entries[0];
-  const nextIsUnlinked = Boolean(next && stats.degree.get(next.id) === 0);
+  const personalCount = data.entries.length - demoCount;
+  const suggestion = getReviewSuggestion(data.entries, stats.degree);
   return (
-    <section className="observatory" aria-label="Atlas observatory">
+    <section className="observatory" aria-label="Knowledge map and workspace summary">
       <div className="observatory-map">
         <div className="obs-map-header">
           <span>
-            <Radar size={17} /> CONSTELLATION FIELD
+            <Compass size={18} /> Knowledge map
           </span>
-          <span className="mono">
-            {shown.entries.length} / {shown.total} visible
+          <span className="map-count">
+            {shown.entries.length} of {shown.total} entries
           </span>
         </div>
         <div className="obs-toolbar">
@@ -139,31 +137,35 @@ export default function Observatory({
               </button>
             ))}
           </div>
-          <div className="obs-render-modes" role="group" aria-label="Hero rendering mode">
+          <div className="obs-render-modes" role="group" aria-label="Graph view">
             <button
               type="button"
               aria-pressed={renderMode === "map"}
               onClick={() => setRenderMode("map")}
             >
-              <Map size={14} /> Chart
+              <Map size={14} /> 2D map
             </button>
             <button
               type="button"
               aria-pressed={renderMode === "live"}
               onClick={() => setRenderMode("live")}
             >
-              <Orbit size={14} /> Live 3D
+              <Orbit size={14} /> 3D view
             </button>
           </div>
         </div>
         {renderMode === "live" ? (
-          <div className="obs-live-viewport" ref={heroRef} aria-label="Live WebGL constellation">
+          <div
+            className="obs-live-viewport"
+            ref={heroRef}
+            aria-label="Interactive 3D knowledge graph preview"
+          >
             <HeroGraphBoundary
               fallback={
                 <div className="obs-live-error" role="status">
-                  WebGL could not start on this device.{" "}
+                  3D rendering is unavailable on this device.{" "}
                   <button type="button" onClick={() => setRenderMode("map")}>
-                    Return to chart
+                    Return to 2D map
                   </button>
                 </div>
               }
@@ -171,7 +173,7 @@ export default function Observatory({
               <Suspense
                 fallback={
                   <div className="graph-loading" role="status">
-                    Loading live constellation…
+                    Loading 3D graph…
                   </div>
                 }
               >
@@ -189,9 +191,7 @@ export default function Observatory({
               </Suspense>
             </HeroGraphBoundary>
             <div className="obs-live-controls">
-              <span>
-                <span className="online-dot" /> WEBGL / 3D
-              </span>
+              <span>Drag to rotate · Scroll to zoom</span>
               <button
                 type="button"
                 disabled={reducedMotion}
@@ -212,39 +212,16 @@ export default function Observatory({
         ) : (
           <svg
             className="obs-chart"
-            viewBox="0 0 640 390"
+            viewBox={shown.entries.length > 19 ? "-12 -8 664 416" : "50 30 540 340"}
             role="group"
-            aria-label="Interactive constellation preview"
+            aria-label="Interactive knowledge map preview"
           >
             <defs>
               <pattern id="obs-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                <path
-                  d="M 24 0 L 0 0 0 24"
-                  stroke="#9eafc7"
-                  strokeOpacity=".09"
-                  fill="none"
-                  strokeWidth=".8"
-                />
+                <circle cx="1" cy="1" r=".8" fill="currentColor" opacity=".12" />
               </pattern>
-              <radialGradient id="obs-halo">
-                <stop stopColor="#6b8be3" stopOpacity=".21" />
-                <stop offset="1" stopColor="#6b8be3" stopOpacity="0" />
-              </radialGradient>
             </defs>
             <rect width="640" height="390" fill="url(#obs-grid)" />
-            <ellipse cx="320" cy="195" rx="310" ry="195" fill="url(#obs-halo)" />
-            {[116, 196, 274].map((r) => (
-              <ellipse key={r} cx="320" cy="195" rx={r} ry={r * 0.61} className="obs-orbit" />
-            ))}
-            <path d="M 320 16 V 375 M 28 195 H 612" className="obs-axis" />
-            <g className="obs-coordinate">
-              <text x="24" y="25">
-                N / 00
-              </text>
-              <text x="616" y="369" textAnchor="end">
-                LOCAL MAP / 01
-              </text>
-            </g>
             {visibleRelationships.map((link, i) => {
               const a = points.get(link.source),
                 b = points.get(link.target);
@@ -308,7 +285,7 @@ export default function Observatory({
                     r={radius + 6}
                     fill="none"
                     stroke={color}
-                    strokeOpacity={activeNode || index === 0 ? 0.8 : 0.26}
+                    strokeOpacity={activeNode ? 0.8 : 0.15}
                     strokeWidth="1.5"
                   />
                   <circle
@@ -316,7 +293,7 @@ export default function Observatory({
                     cy={point.y}
                     r={radius}
                     fill={color}
-                    stroke="#0b1020"
+                    stroke="#1b211e"
                     strokeWidth="2"
                   />
                   {(activeNode || index === 0 || shown.entries.length <= 12) && (
@@ -337,11 +314,11 @@ export default function Observatory({
             })}
             {!shown.entries.length && (
               <text x="320" y="202" textAnchor="middle" className="obs-empty">
-                {lens === "all"
-                  ? "No matching entries in this field."
+                {filtered.length === 0 || lens === "all"
+                  ? "No matching entries."
                   : lens === "evidence"
-                    ? "No visible entries have references yet."
-                    : "All visible entries have at least one link."}
+                    ? "No matching entries have references."
+                    : "All matching entries have at least one link."}
               </text>
             )}
           </svg>
@@ -362,25 +339,28 @@ export default function Observatory({
             </span>
             <span>
               <i className="reference-marker" />
-              Reference
+              Has references
             </span>
           </div>
           <Link to="/atlas" className="obs-enter-map">
-            <Compass size={16} /> Enter full atlas <ArrowRight size={15} />
+            <Compass size={16} /> Open full map <ArrowRight size={15} />
           </Link>
         </div>
         {focus && (
           <div className="obs-focus" aria-live="polite">
             <Crosshair size={15} />
-            <span>{focus.title}</span>
+            <span>
+              {active ? "Entry: " : "Most linked: "}
+              {focus.title}
+            </span>
             <small>
-              {stats.degree.get(focus.id) ?? 0} links · {focus.references?.length ?? 0} refs
+              {stats.degree.get(focus.id) ?? 0} links · {focus.references?.length ?? 0} references
             </small>
           </div>
         )}
-        {visibleRelationships.length > 0 && (
+        {renderMode === "map" && visibleRelationships.length > 0 && (
           <div className="obs-link-types" aria-label="Map relationship types">
-            <span>LINK TYPES</span>
+            <span>Relationships</span>
             {getRelationshipLegend(visibleRelationships).map((style) => (
               <span key={style.type} style={{ color: style.color }}>
                 <i className={`relationship-legend-swatch pattern-${style.pattern}`} />
@@ -391,10 +371,10 @@ export default function Observatory({
         )}
         {shown.entries.length > 0 && (
           <label className={`obs-picker ${renderMode === "live" ? "obs-picker-live" : ""}`}>
-            Inspect a plotted entry
+            Open an entry on the map
             <select
               value=""
-              aria-label="Inspect a plotted entry"
+              aria-label="Open an entry on the map"
               onChange={(e) => {
                 if (e.target.value) onSelect(e.target.value);
               }}
@@ -410,39 +390,42 @@ export default function Observatory({
         )}
         {bridges.length > 0 && (
           <div className="obs-bridges" aria-label="Bridge ideas">
-            <span className="eyebrow mono">BRIDGE IDEAS</span>
+            <span className="bridge-heading">Entries that connect ideas</span>
             {bridges.map((item) => (
-              <button key={item.entry.id} onClick={() => onSelect(item.entry.id)}>
+              <button
+                key={item.entry.id}
+                title={
+                  item.isExact
+                    ? "Often lies on shortest paths between entries"
+                    : "Approximate ranking by link count"
+                }
+                onClick={() => onSelect(item.entry.id)}
+              >
                 <span className={`dot ${item.entry.type.toLowerCase()}`} />
                 <span>{item.entry.title}</span>
-                <small>{item.degree} links</small>
+                <small>
+                  {item.degree} links{item.entry.demo ? " · Sample" : ""}
+                </small>
               </button>
             ))}
           </div>
         )}
       </div>
-      <aside className="obs-brief" aria-label="Field report">
-        <div className="obs-report-title">
-          <span className="eyebrow mono">FIELD REPORT / 01</span>
-          <ArrowDownRight size={19} />
-        </div>
-        <h2>
-          What your atlas
-          <br />
-          reveals.
-        </h2>
+      <aside className="obs-brief" aria-label="Workspace summary">
+        <h2>Workspace summary</h2>
+        <p className="obs-summary-note">Based on entries and links stored in this workspace.</p>
         <div className="obs-measure">
           <span>
-            <GitBranch size={16} /> Connected thinking
+            <GitBranch size={16} /> Relationships
           </span>
-          <strong>{data.relationships.length.toString().padStart(2, "0")}</strong>
+          <strong>{data.relationships.length}</strong>
           <small>
-            {data.entries.length} recorded entries · {stats.unlinked.length} unconnected
+            {data.entries.length} total entries · {stats.unlinked.length} without links
           </small>
         </div>
         <div className="obs-measure">
           <span>
-            <FileText size={16} /> Evidence coverage
+            <FileText size={16} /> Entries with references
           </span>
           <strong>
             {stats.evidence.length}
@@ -462,38 +445,48 @@ export default function Observatory({
               }}
             />
           </div>
-          <small>{stats.attached} attached references · not verified claims</small>
+          <small>{stats.attached} references attached; their accuracy is not verified</small>
         </div>
         <div className="obs-next">
-          <span className="eyebrow mono">NEXT EXPLORATION</span>
-          {next ? (
-            <>
-              <button type="button" onClick={() => onSelect(next.id)}>
-                <BookOpen size={18} />
-                <span>
-                  {next.title}
-                  <small>
-                    {nextIsUnlinked
-                      ? "No connections yet"
-                      : !next.references?.length
-                        ? "Add a source or counter-argument"
-                        : "Revisit this entry"}
-                  </small>
-                </span>
-                <ArrowRight size={15} />
-              </button>
-            </>
-          ) : (
-            <button onClick={onNew}>
-              <Plus size={18} />
-              <span>Capture your first entry</span>
+          <span className="obs-next-heading">Suggested next step</span>
+          {suggestion ? (
+            <button type="button" onClick={() => onSelect(suggestion.entry.id)}>
+              <BookOpen size={18} />
+              <span>
+                {suggestion.entry.title}
+                <small>
+                  {suggestion.reason === "unlinked" ? "Add a relationship" : "Attach a reference"}
+                </small>
+              </span>
               <ArrowRight size={15} />
             </button>
+          ) : personalCount === 0 ? (
+            <button type="button" onClick={onNew}>
+              <Plus size={18} />
+              <span>
+                Add your first entry
+                <small>
+                  {demoCount
+                    ? "The current map contains sample data."
+                    : "Start with a note, idea or project."}
+                </small>
+              </span>
+              <ArrowRight size={15} />
+            </button>
+          ) : (
+            <p className="obs-next-empty">
+              All your own entries have a link and a reference. Review any entry to keep it up to
+              date.
+            </p>
           )}
         </div>
         <div className="obs-privacy">
-          <span className="online-dot" /> LOCAL DATA{" "}
-          {demoCount > 0 && <span>· {demoCount} demo entries</span>}
+          <span className="online-dot" /> Stored in this browser
+          {demoCount > 0 && (
+            <span>
+              · {demoCount} sample {demoCount === 1 ? "entry" : "entries"}
+            </span>
+          )}
         </div>
       </aside>
     </section>
