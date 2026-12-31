@@ -67,3 +67,13 @@ jobs:
           E2E_BASE_URL: http://127.0.0.1:4173/idea-atlas/
         run: |
           NODE_PATH=$(npm root -g) node e2e/smoke.cjs
+      - name: Build production static SPA
+        run: bun run build
+      - name: Exercise production browser flows
+        run: |
+          PORT=4175 node scripts/preview-static.cjs > /tmp/idea-atlas-static.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4175/idea-atlas/ > /dev/null; then break; fi
+            sleep 1
+          done
+          NODE_PATH=$(npm root -g) E2E_BASE_URL=http://127.0.0.1:4175/idea-atlas/ node e2e/smoke.cjs

@@ -61,6 +61,7 @@ This is a local-first design, not an encrypted vault. Anyone with access to the 
 - Node positions are generated deterministically from entry order, so the same collection produces a stable layout.
 - The overview uses a bounded SVG Observatory preview (up to 36 entries); Three.js loads only when opening the full atlas. Lens choices are ephemeral; bookmarkable workspace search and filters apply first. The chart is schematic, not an inference about idea truth.
 - System typography avoids external font requests.
+- The production output is a client-only SPA shell. `src/client.tsx` mounts the client tree rather than hydrating the masked shell metadata, which previously produced a recoverable React mismatch. Dev mode retains normal hydration. The static preview server serves the same built files and supports route fallback.
 - Device pixel ratio is capped to reduce GPU cost on integrated graphics.
 - Reduced-motion preferences start the graph paused; users can also pause animation and reset the camera.
 

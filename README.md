@@ -82,6 +82,8 @@ bun run dev
 
 Open the local URL printed by Vite.
 
+To review the production SPA without any deployment, run `bun run build` followed by `node scripts/preview-static.cjs` and open the printed localhost URL. This serves only the prebuilt client files and supports direct atlas routes.
+
 ## Quality checks
 
 ~~~bash
