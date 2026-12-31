@@ -2,7 +2,7 @@
 
 ## Foundation and confidence — implemented on the feature branch
 
-- [x] Responsive workspace dashboard and entry management.
+- [x] Responsive knowledge overview, reference and unconnected-entry filters, actual tag counts, optional WebGL map and entry management.
 - [x] Local-first persistence with clearly labelled demo content.
 - [x] Interactive 3D atlas with deterministic ID-based node positions.
 - [x] Unlimited-depth idea-chain traversal, branch-from-selection creation, and progressive chain exploration.

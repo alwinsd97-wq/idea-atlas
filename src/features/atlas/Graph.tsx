@@ -1,5 +1,5 @@
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Html, Line, OrbitControls, Stars } from '@react-three/drei';
+import { Html, Line, OrbitControls } from '@react-three/drei';
 import { useMemo, useRef, useState } from 'react';
 import { Vector3, type Group } from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -16,6 +16,8 @@ type Props = {
   paused: boolean;
   reset: number;
   compact?: boolean;
+  /** Render on demand when motion is paused in the lightweight hero. */
+  demand?: boolean;
   layout: GraphLayoutMode;
 };
 
@@ -207,7 +209,7 @@ function Graph2D({ entries, relationships, selected, onSelect, layout }: Props) 
       })}
       {entries.length === 0 && (
         <text x="500" y="350" textAnchor="middle" className="graph-2d-empty">
-          Add an idea to begin exploring your universe.
+          Create an entry to display a map.
         </text>
       )}
     </svg>
@@ -234,7 +236,7 @@ function Scene({
   const lastSelected = useRef<string | null>(null);
   const destination = useRef<Vector3 | null>(null);
 
-  useFrame(({ camera, gl }, delta) => {
+  useFrame(({ camera, gl, invalidate }, delta) => {
     gl.domElement.parentElement?.setAttribute('data-scene-ready', 'true');
     if (group.current && !paused && !selected) {
       group.current.rotation.y += Math.min(delta, 0.05) * 0.025;
@@ -256,16 +258,21 @@ function Scene({
       }
     }
     if (destination.current) {
-      camera.position.lerp(destination.current, 1 - Math.exp(-delta * 4));
-      if (camera.position.distanceTo(destination.current) < 0.02) destination.current = null;
+      if (paused) {
+        camera.position.copy(destination.current);
+        destination.current = null;
+      } else {
+        camera.position.lerp(destination.current, 1 - Math.exp(-delta * 4));
+        if (camera.position.distanceTo(destination.current) < 0.02) destination.current = null;
+      }
       controls.current?.update();
+      if (destination.current) invalidate();
     }
   });
 
   const neighbours = selected ? adjacency.get(selected) : undefined;
   return (
     <>
-      <Stars radius={45} depth={25} count={compact ? 500 : 1000} factor={1.4} saturation={0} fade speed={paused ? 0 : 0.1} />
       <group ref={group}>
         {relationships.map((relation, index) => {
           const start = points.get(relation.source);
@@ -351,6 +358,7 @@ export default function Graph(props: Props) {
   return (
     <div className="graph-canvas" data-testid="knowledge-graph">
       <Canvas
+        frameloop={props.demand && props.paused ? 'demand' : 'always'}
         dpr={[1, 1.5]}
         camera={{ position: [0, 0, props.compact ? 14 : 16], fov: 43, near: 0.1, far: 100 }}
         gl={{ antialias: true, alpha: true }}

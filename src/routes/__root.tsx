@@ -74,15 +74,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "IdeaAtlas — A visual workspace for connected thinking" },
+      { title: "IdeaAtlas — Knowledge workspace" },
       {
         name: "description",
         content:
           "Capture ideas, connect discoveries, and explore your knowledge in an interactive 3D atlas. Private, local-first, and free to use.",
       },
       { name: "author", content: "IdeaAtlas contributors" },
-      { name: "theme-color", content: "#101816" },
-      { property: "og:title", content: "IdeaAtlas — A visual workspace for connected thinking" },
+      { name: "theme-color", content: "#171b19" },
+      { property: "og:title", content: "IdeaAtlas — Knowledge workspace" },
       {
         property: "og:description",
         content:
@@ -96,8 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap" },
+      { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.svg`, type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,

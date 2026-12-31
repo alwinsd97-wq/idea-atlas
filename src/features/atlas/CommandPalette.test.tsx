@@ -181,7 +181,7 @@ describe('CommandPalette', () => {
     const props = makePaletteProps();
     render(<CommandPalette {...props} />);
 
-    fireEvent.click(screen.getByRole('option', { name: 'Switch to 3D universe' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Switch to 3D map' }));
     expect(props.onChangeLayout).toHaveBeenCalledWith('3d');
 
     fireEvent.click(screen.getByRole('option', { name: 'Flat 2D map' }));

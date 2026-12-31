@@ -205,12 +205,12 @@ export default function CommandPalette({
 
         <CommandGroup heading="Graph layouts">
           <CommandItem
-            value="layout:3d Switch to 3D universe"
+            value="layout:3d Switch to 3D map"
             keywords={['layout', '3d', 'sphere', 'orbit', 'universe', 'graph']}
             onSelect={() => runAction(() => onChangeLayout('3d'))}
           >
             <Orbit aria-hidden="true" />
-            <span>Switch to 3D universe</span>
+            <span>Switch to 3D map</span>
           </CommandItem>
 
           <CommandItem
