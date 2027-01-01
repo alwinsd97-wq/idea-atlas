@@ -93,14 +93,22 @@ export function parseData(raw: string): AtlasData {
    if (!Array.isArray(rawReferences) || rawReferences.length > 50) {
      throw new Error('An entry has too many evidence references or an invalid references field.');
    }
-   const references: EvidenceReference[] = rawReferences.map((reference: unknown) => {
+   // Reserve existing IDs before repairing duplicates so later valid references keep their IDs.
+   const reservedReferenceIds = new Set<string>();
+   for (const reference of rawReferences as unknown[]) {
+     if (reference && typeof reference === 'object' && 'id' in reference && typeof reference.id === 'string') {
+       reservedReferenceIds.add(reference.id);
+     }
+   }
+   const usedReferenceIds = new Set<string>();
+   const references: EvidenceReference[] = rawReferences.map((reference: unknown, index: number) => {
      if (!reference || typeof reference !== 'object') throw new Error('An evidence reference is invalid.');
      const item = reference as Record<string, unknown>;
      if (typeof item['id'] !== 'string' || !item['id'].trim() || item['id'].length > 128 ||
          typeof item['title'] !== 'string' || !item['title'].trim() || item['title'].length > 160 ||
          typeof item['url'] !== 'string' || item['url'].length > 2048 ||
          typeof item['note'] !== 'string' || item['note'].length > 500 ||
-         !['source', 'experiment', 'counter-argument'].includes(String(item['type']))) {
+         typeof item['type'] !== 'string' || !['source', 'experiment', 'counter-argument'].includes(item['type'])) {
        throw new Error('An evidence reference contains invalid fields.');
      }
      let parsedUrl: URL;
@@ -108,7 +116,16 @@ export function parseData(raw: string): AtlasData {
      if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
        throw new Error('Evidence URLs must use HTTP or HTTPS.');
      }
-     return { id: item['id'], title: item['title'].trim(), url: parsedUrl.toString(), note: item['note'].trim(), type: item['type'] as EvidenceType };
+     let id = item['id'];
+     if (usedReferenceIds.has(id)) {
+       // Preserve both records (rather than dropping one or rejecting an old workspace).
+       let suffix = 0;
+       do {
+         id = `reference-${index + 1}-${suffix++}`;
+       } while (reservedReferenceIds.has(id) || usedReferenceIds.has(id));
+     }
+     usedReferenceIds.add(id);
+     return { id, title: item['title'].trim(), url: parsedUrl.toString(), note: item['note'].trim(), type: item['type'] as EvidenceType };
    });
    ids.add(e['id']);
    entries.push({
@@ -130,7 +147,7 @@ export function parseData(raw: string): AtlasData {
    if (typeof relationshipType !== 'string' || !RELATIONSHIP_TYPES.includes(relationshipType as RelationshipType)) {
      throw new Error('A connection has an unsupported relationship type.');
    }
-   const key = [r['source'], r['target']].sort().join('\u0000');
+   const key = JSON.stringify([r['source'], r['target']].sort());
    if (!seen.has(key)) {
      seen.add(key);
      relationships.push({ source: r['source'], target: r['target'], type: relationshipType as RelationshipType });

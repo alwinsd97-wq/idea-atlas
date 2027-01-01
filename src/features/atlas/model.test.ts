@@ -36,3 +36,40 @@ describe('unbounded idea-chain traversal', () => {
   expect(traceIdeaChain(data,'missing')).toEqual([]);
  });
 });
+
+describe('backup data integrity regressions', () => {
+ const base = demoData().entries[0]!;
+ const reference = { id: 'ref', title: 'Original source', url: 'https://example.org/', note: '', type: 'source' as const };
+
+ it('retains distinct undirected links even when entry IDs contain delimiters', () => {
+  const ids = ['a', 'b\u0000c', 'a\u0000b', 'c'];
+  const entries = ids.map(id => ({ ...base, id }));
+  const first = { source: ids[0]!, target: ids[1]!, type: 'supports' as const };
+  const second = { source: ids[2]!, target: ids[3]!, type: 'challenges' as const };
+  const relationships = [first, second, { ...first, source: first.target, target: first.source }];
+  const parsed = parseBackup(JSON.stringify({ format: 'ideaatlas-backup', version: 1, data: { entries, relationships } }));
+  expect(parsed.relationships).toEqual([first, second]);
+ });
+
+ it('repairs duplicate reference IDs without dropping evidence or changing other IDs', () => {
+  const references = [reference, { ...reference, title: 'Second source' }, { ...reference, id: 'reference-2-0', title: 'Reserved ID' }];
+  const data = { entries: [{ ...base, references }], relationships: [] };
+  const parsed = parseData(JSON.stringify(data));
+  const restored = parsed.entries[0]!.references!;
+  expect(restored.map(item => item.title)).toEqual(references.map(item => item.title));
+  expect(restored.map(item => item.id)).toEqual(['ref', 'reference-2-1', 'reference-2-0']);
+  expect(parseData(JSON.stringify(parsed))).toEqual(parsed);
+ });
+
+ it('rejects non-string evidence types that previously passed via coercion', () => {
+  for (const type of [['source'], { toString: 'source' }, null, 1]) {
+   const data = { entries: [{ ...base, references: [{ ...reference, type }] }], relationships: [] };
+   expect(() => parseData(JSON.stringify(data))).toThrow(/evidence reference contains invalid fields/);
+  }
+ });
+
+ it('preserves valid reference IDs independently in each entry', () => {
+  const data = { entries: [{ ...base, id: 'a', references: [reference] }, { ...base, id: 'b', references: [reference] }], relationships: [] };
+  expect(parseData(JSON.stringify(data))).toEqual(data);
+ });
+});
